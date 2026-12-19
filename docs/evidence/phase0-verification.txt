@@ -1,0 +1,22 @@
+Phase 0 selected Maven and packaged JAR output (2026-12-18)
+
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Compiling 3 source files with javac [debug parameters target 21] to target/classes
+[INFO] Compiling 2 source files with javac [debug parameters target 21] to target/test-classes
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.237 s -- in com.akshat.ledgercore.ledger.MonetaryPolicyTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+2026-12-18T23:07:47.067+05:30  INFO 248 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.009s)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.74 s -- in com.akshat.ledgercore.integration.FoundationPostgresIT
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  25.883 s
+
+Packaged JAR startup after DB restart:
+2026-12-18T23:08:30.893+05:30  INFO 16 --- [ledgercore] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.057s)
+2026-12-18T23:08:30.944+05:30  INFO 16 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-12-18T23:08:30.949+05:30  INFO 16 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-18T23:08:31.543+05:30  INFO 16 --- [ledgercore] [           main] c.a.ledgercore.LedgerCoreApplication     : Started LedgerCoreApplication in 7.746 seconds (process running for 9.074)
+
+GET /actuator/health: {"status":"UP"}
+GET /actuator/env: 403 (verified by curl and shell assertion)

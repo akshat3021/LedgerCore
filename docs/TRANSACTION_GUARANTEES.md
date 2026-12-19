@@ -1,0 +1,34 @@
+# Transaction lifecycle, guarantees and risk register
+
+**Design target, not a verified guarantee yet.** Only the no-business-route foundation is implemented in Phase 0.
+
+## Transfer lifecycle (Phase 2)
+1. Authenticate principal (Phase 4 before public exposure), authorize source ownership and operation, validate request shape, canonicalize versioned fields, then hash with SHA-256. Reject self-transfer, invalid currency, non-integer quantities or out-of-bounds amounts.
+2. Start one Spring JDBC transaction at PostgreSQL READ COMMITTED. Insert idempotency claim using INSERT ... ON CONFLICT DO NOTHING on (principal_id, operation, key). Existing concurrent claims wait; after conflict, read committed row in a separate statement. Matching fingerprint returns recorded result; different fingerprint returns key-conflict without processing. Re-check current authorization for replay, including revoked access. Do not store sensitive fields or use raw keys in logs.
+3. Lock both account rows in PostgreSQL UUID order; execute locks in identical order for every writer (including funding/withdrawals/reversals); ensure balance, status and ownership mutation share the same locking protocol. Do not rely on Java's UUID ordering or process synchronization. Read authoritative balances after locks. Reject inactive accounts, insufficient funds and receiver cap overflow.
+4. Insert financial transaction and balanced journal/postings, update both balance projections, persist response/idempotency record; future outbox insert in the same transaction. Verify deferred constraints at commit. No external I/O within the lock scope.
+5. Commit and return result. A stable business rejection after claim stores outcome without journal or balance effects; retry returns same recorded rejection even if balance changes. Pre-claim validation/auth failures do not reserve key. Unexpected DB failure rolls back claim and ledger; client may retry same key. Ambiguous commit response must be resolved with same key. Record success and rejection metrics only as accurately defined. No exactly-once network delivery claim.
+
+Deadlock SQLSTATE 40P01 and serialization failure 40001: bounded retry at operation boundary outside aborted transaction, jitter and capped attempts (proposed max 3); emit infrastructure error when exhausted; never retry arbitrary exceptions. Lock and statement timeouts and retry classifications must be tested. Account lock ordering avoids typical opposite-direction deadlocks; do not promise all database deadlocks are impossible. External FK/DDL locks also matter.
+
+## Reconciliation (Phase 3)
+Read an independent repeatable-read snapshot, compute journal debit and credit sums and counts from postings, rederive balances per account normal side, compare reserve and summed user liabilities, validate journal/transaction/reversal linkage. Report evidence by immutable ID with expected/actual values, snapshot time and severity. Never repair automatically. Alert on failure; stop/contain writes if safety compromised per future operational policy.
+
+## Outbox (Phase 4)
+Same committed transaction creates durable event with stable event ID. A small polling worker claims limited batches (e.g. SKIP LOCKED and durable leases), delivers outside DB lock, records result, retries with bounded backoff, retains terminal failures. Crash after delivery before acknowledgement can duplicate; consumers deduplicate by event ID. No broker initially, no fictional throughput.
+
+## Risk register
+| Risk | Mitigation / verification |
+|---|---|
+| Concurrent overspend or lost update | row locks, locked reads, 100-client test and check sum |
+| Unbalanced or partial posting | deferred journal validation + injected rollback and direct SQL invalid commit test |
+| Duplicate retries or key poisoning | scoped unique constraint, canonical hash, same-key concurrency and restart tests |
+| Arithmetic overflow / coercion | integer JSON shape, bounded operation/balance, checked arithmetic, NUMERIC aggregate |
+| Deadlocks / slow locks | canonical DB order, short transactions, bounded retries, separate business vs infrastructure metrics |
+| Unauthorized account access | owner checks for transfer/replay/history, separate admin roles, negative tests, no public operations before Phase 4 |
+| Mutable history or DB compromise | seal journals, privilege separation, migration role, backups; privileged compromise not prevented by app |
+| Secrets / excessive request sizes | env-only credentials, redacted logs, cap payloads and demo workloads, no real PII |
+| Ledger/projection drift | independent snapshot reconciliation, never hide discrepancies |
+| Downtime / ambiguity | durable idempotency, rollback tests and committed restart replay |
+| Unbounded outbox | leases, attempt caps, observability and recovery tests |
+| Public demo abuse | per-user sandbox, admin isolation, rate limiting, bounded workloads, no real financial access |

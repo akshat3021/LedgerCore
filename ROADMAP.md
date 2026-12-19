@@ -1,0 +1,21 @@
+# Gated roadmap
+
+## Minimum credible public release
+Account ownership, controlled funding, immutable balanced double-entry transactions, real PostgreSQL atomic transfers, deterministic errors, safe locking and durable idempotency, compensating reversals, independent reconciliation, appropriately secured demonstration, actual documented tests and benchmark, professional dashboard for core operations. Outbox/metrics are included in Phase 4 as lightweight components and should remain simple. No real money, FX, distributed services or consumer banking UI. Do not call the foundation a flagship release.
+
+| Phase | Gate / deliverables |
+|---|---|
+| 0 Foundation | Toolchain pinned; migration applies; build/tests evidenced; safe no-mutation shell; invariants and schema documented; local setup + CI + state |
+| 1 Ledger/accounts | Schema constraints and immutable sealed journals; accounts, system reserve, funding; exact balances; invalid-commit/rollback tests using PostgreSQL; no public mutations |
+| 2 Transactions | Atomic transfers, row locks, deterministic idempotency and rollback; scenarios A/C/D/H; no public mutation exposure |
+| 3 Reliability | Reversals + independent reconciliation; scenarios B/E/F/G including 100 requests, separate infrastructure errors; no silent repairs |
+| 4 Security/events | Auth/ownership and admin isolation, outbox and recovery, real observability, bounded public demo; authorization and failure tests |
+| 5 Dashboard | Actual data, journal inspector, safe simulated transfer/replay and concurrency controls, reconciliation/outbox/metrics |
+| 6 Verification | All A-H verified on PostgreSQL; security review; measured reproducible workloads with invariants; no fabricated metrics |
+| 7 Release | Deployment, polish, public demo limits, documentation, version/tag approval |
+| 8 Career | Honest resume bullets, architecture walkthrough and technical interview preparation |
+
+No phase advances automatically. In Phase 1 focus on Schema/ledger first, not API/dashboard. Revisit implementation choices as needed from test evidence.
+
+## Learning checkpoint
+Explain why debit is not synonymous with decrease, why transfers conserve total user claims, why BIGINT + bounds are safer than floating-point, why a CHECK cannot validate sum across rows, and why database locking is required across app instances. Exercise: derive the debit/credit postings for funding 10,000 and transferring 2,500; calculate expected reserve and user balances; identify which checks must be deferred to commit.

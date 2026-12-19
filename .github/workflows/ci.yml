@@ -1,0 +1,35 @@
+name: LedgerCore CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ledgercore_test
+          POSTGRES_USER: ledgercore_test
+          POSTGRES_PASSWORD: ephemeral-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ledgercore_test -d ledgercore_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      LEDGER_DB_URL: jdbc:postgresql://localhost:5432/ledgercore_test
+      LEDGER_DB_USER: ledgercore_test
+      LEDGER_DB_PASSWORD: ephemeral-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: ./mvnw -B -Ppostgres-it clean verify

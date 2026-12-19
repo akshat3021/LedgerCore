@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: ledgercore
+  datasource:
+    url: ${LEDGER_DB_URL:jdbc:postgresql://localhost:5432/ledgercore}
+    username: ${LEDGER_DB_USER:ledgercore}
+    password: ${LEDGER_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 0
+      connection-timeout: 5000
+      initialization-fail-timeout: 5000
+  flyway:
+    enabled: true
+    validate-on-migrate: true
+    clean-disabled: true
+    baseline-on-migrate: false
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+server:
+  address: ${LEDGER_BIND_ADDRESS:127.0.0.1}
+  port: ${LEDGER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
