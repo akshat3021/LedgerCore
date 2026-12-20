@@ -1,0 +1,66 @@
+Phase 1A selected verification output — 2026-12-20
+Baseline: 3373dec1f49043b7324db418c5e08aa84f0ced7b
+
+
+upgrade-verify2
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.151 s -- in com.akshat.ledgercore.integration.TestDatabaseGuardTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.091 s -- in com.akshat.ledgercore.ledger.MonetaryPolicyTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+2026-12-20T00:21:25.842+05:30  INFO 131 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-12-20T00:21:25.983+05:30  INFO 131 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v2 (execution time 00:00.070s)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.30 s -- in com.akshat.ledgercore.integration.FoundationPostgresIT
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.764 s -- in com.akshat.ledgercore.integration.LedgerSchemaPostgresIT
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  31.711 s
+
+fresh-verify
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.514 s -- in com.akshat.ledgercore.integration.TestDatabaseGuardTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.397 s -- in com.akshat.ledgercore.ledger.MonetaryPolicyTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+2026-12-20T00:24:35.012+05:30  INFO 147 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-20T00:24:35.217+05:30  INFO 147 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "public", now at version v2 (execution time 00:00.081s)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.91 s -- in com.akshat.ledgercore.integration.FoundationPostgresIT
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.364 s -- in com.akshat.ledgercore.integration.LedgerSchemaPostgresIT
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  42.614 s
+
+repeat-verify
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.259 s -- in com.akshat.ledgercore.integration.TestDatabaseGuardTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.178 s -- in com.akshat.ledgercore.ledger.MonetaryPolicyTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+2026-12-20T00:25:15.178+05:30  INFO 377 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-12-20T00:25:15.183+05:30  INFO 377 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.08 s -- in com.akshat.ledgercore.integration.FoundationPostgresIT
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.690 s -- in com.akshat.ledgercore.integration.LedgerSchemaPostgresIT
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  33.967 s
+
+final-verify
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] Rule 1: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.187 s -- in com.akshat.ledgercore.integration.TestDatabaseGuardTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.093 s -- in com.akshat.ledgercore.ledger.MonetaryPolicyTest
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+2026-12-20T00:26:06.050+05:30  INFO 128 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-12-20T00:26:06.054+05:30  INFO 128 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.13 s -- in com.akshat.ledgercore.integration.FoundationPostgresIT
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.912 s -- in com.akshat.ledgercore.integration.LedgerSchemaPostgresIT
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  28.389 s
+
+Optional runtime role smoke:
+Role verified as non-superuser: ledgercore_migrator
+SQL script and post-commit independent balance check passed: runtime-grants.sql
+Role verified as non-superuser: ledgercore_runtime
+runtime funding and five privilege denials passed
+SQL script and post-commit independent balance check passed: runtime-role-smoke.sql

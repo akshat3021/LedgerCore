@@ -11,7 +11,7 @@ The ledger represents the platform's simulated reserve and claims owed to its us
 | SYSTEM_RESERVE (asset, simulated) | Debit | Increases | Decreases |
 | USER_LIABILITY | Credit | Decreases | Increases |
 
-Every posting has positive magnitude and explicit DEBIT/CREDIT. Balance = debit sum minus credit sum for reserve; credit sum minus debit sum for liability. The user has a claim on the simulated reserve, not actual money. Reserve equals aggregate user liability balances; initial zero; no fees, holds, FX, interest or overdrafts. Available balance equals normal liability balance (no pending hold model).
+Every posting has positive magnitude and explicit DEBIT/CREDIT. V2 enables only the FUND operation; withdrawal, transfer and reversal examples below explain the planned model, not available functionality. Balance = debit sum minus credit sum for reserve; credit sum minus debit sum for liability. The user has a claim on the simulated reserve, not actual money. Reserve equals aggregate user liability balances; initial zero; no fees, holds, FX, interest or overdrafts. Available balance equals normal liability balance (no pending hold model).
 
 ## Examples in minor units
 | Operation | Debit | Credit | Balance effect |
@@ -27,14 +27,14 @@ Funding/withdrawal are controlled administrative simulation actions, not direct 
 | Invariant | Application | Database / transaction |
 |---|---|---|
 | Single currency, amounts positive and bounded | validate exact INR, integer values | CHECK, currency FK, BIGINT |
-| Journal debit = credit; >=2 postings | construct from explicit template | deferred trigger at COMMIT (Phase 1) |
-| Journal linked to exactly one successful transaction | write complete operation together | FK + unique + deferred existence validation |
-| Posted historical rows immutable | never update/delete; compensate | sealing + triggers + role permissions |
-| Projection equals ledger-derived normal balance | update using checked arithmetic and locked rows | CHECK balance bounds; atomic commit; independent reconciliation |
-| User normal balance >= 0 | check while holding row lock | row lock + DB CHECK |
+| Journal debit = credit; exactly 2 funding postings | construct from explicit template | seal trigger verifies exact two-posting template; deferred commit check requires sealed journal (V2) |
+| Journal linked to exactly one successful transaction | write complete operation together | FK + unique + deferred existence validation (V2) |
+| Posted historical rows immutable | never update/delete; compensate | sealing + row/truncate guards (V2); runtime role boundary documented |
+| Projection equals ledger-derived normal balance | compare independent derivation | database-maintained projection, bounded CHECK, atomic seal/commit and independent view (V2) |
+| User normal balance >= 0 | future debit service checks balance under lock | DB CHECK; V2 funding only increases balance |
 | Reserve equals total user claims | templates maintain equality | sum check in reconciliation snapshot; not global lock on ordinary transfer |
 | No additional effect on retry | scoped key + canonical hash | unique key; atomic outcome and writes |
 | No duplicate reversal | eligibility + original reference | unique reversal_of; transaction lock |
 | Authorization | validate actor before access | least-privilege roles, all reads scoped |
 
-The reference currency row, amount policy and Phase 0 unit tests do not yet enforce ledger-wide invariants. Every remaining enforcement item is a Phase 1–4 requirement.
+V2 enforces funding invariants only; the reserve is seeded at zero and each user gets a zero projection on creation. The database increments both balances only when an exact funding journal is sealed, and neither the reserve nor user balance may exceed the bound. Direct projection DML is rejected under ordinary development permissions, and a separate restricted runtime identity is needed before deployment. Transfer, withdrawal, reversal, idempotency and authenticated ownership remain future requirements.

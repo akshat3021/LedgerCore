@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-SNAPSHOT — Phase 1A
+- Add V2 sealed double-entry funding schema, deterministic system reserve, bounded database-managed projections and independent balance view.
+- Reject malformed funding, unsealed commits, history mutations, late postings and direct projection writes; preserve V1.
+- Add dedicated-test-database guard, PostgreSQL integration coverage and optional separated-runtime grants.
+- No financial HTTP routes, Java funding service, transfers or idempotency yet.
+
 ## 0.1.0-SNAPSHOT — Phase 0
 - Establish Java 21/Spring Boot modular monolith, explicit JDBC and PostgreSQL/Flyway foundation.
 - Document accounting conventions, proposed schema, risk controls, and phased acceptance gates.

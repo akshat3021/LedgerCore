@@ -1,0 +1,57 @@
+-- Optional: connect AS ledgercore_runtime to the dedicated ledgercore_test DB
+-- after applying runtime-grants.sql as the migration owner.
+-- Commits one simulated funding entry; never run against a development/live DB.
+BEGIN;
+DO $$
+DECLARE
+    reserve CONSTANT UUID := '00000000-0000-0000-0000-000000000001';
+    actor CONSTANT UUID := '00000000-0000-0000-0000-000000000002';
+    user_account UUID := gen_random_uuid();
+    tx UUID := gen_random_uuid();
+    j UUID := gen_random_uuid();
+    projected BIGINT;
+BEGIN
+    IF current_database() <> 'ledgercore_test' OR current_user <> 'ledgercore_runtime' THEN
+        RAISE EXCEPTION 'requires dedicated ledgercore_test database and runtime role';
+    END IF;
+    INSERT INTO account(id,currency_code,account_type,owner_id)
+        VALUES (user_account,'INR','USER_LIABILITY',gen_random_uuid());
+    INSERT INTO financial_transaction(id,kind,currency_code,amount_minor,source_account_id,destination_account_id,actor_id)
+        VALUES (tx,'FUND','INR',123,reserve,user_account,actor);
+    INSERT INTO journal(id,transaction_id,currency_code) VALUES (j,tx,'INR');
+    INSERT INTO posting(id,journal_id,account_id,currency_code,direction,amount_minor)
+        VALUES (gen_random_uuid(),j,reserve,'INR','DEBIT',123),
+               (gen_random_uuid(),j,user_account,'INR','CREDIT',123);
+    UPDATE journal SET state='POSTED' WHERE id=j;
+    SELECT normal_balance_minor INTO STRICT projected FROM account_balance WHERE account_id=user_account;
+    IF projected <> 123 THEN RAISE EXCEPTION 'incorrect runtime projection'; END IF;
+
+    BEGIN
+        UPDATE account_balance SET normal_balance_minor=999 WHERE account_id=user_account;
+        RAISE EXCEPTION 'runtime unexpectedly allowed to modify projection';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+        DELETE FROM posting WHERE journal_id=j;
+        RAISE EXCEPTION 'runtime unexpectedly allowed to delete history';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+        UPDATE journal SET posted_at=CURRENT_TIMESTAMP WHERE id=j;
+        RAISE EXCEPTION 'runtime unexpectedly allowed to edit journal timestamp';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+        TRUNCATE posting;
+        RAISE EXCEPTION 'runtime unexpectedly allowed to truncate history';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+        ALTER TABLE posting ADD COLUMN forbidden_test_column INTEGER;
+        RAISE EXCEPTION 'runtime unexpectedly allowed to alter schema';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    RAISE NOTICE 'runtime funding and five privilege denials passed';
+END;
+$$;
+COMMIT;

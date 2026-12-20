@@ -29,3 +29,35 @@ Maven wrapper distribution obtained from official Apache Maven Central release a
 
 ## Explicitly not verified
 Normal release compilation on a complete JDK 21; Windows installation or CI hosted workflow execution; monetary journal balancing, ledger-row sealing, transfer atomicity, concurrent spend, idempotency, rollback, reversals, reconciliation, authorization of real users, outbox, performance. No financial records have been created. No security or production-readiness claim. Scenarios A–H remain future phase gates.
+
+## Phase 0 — owner and hosted verification, 2026-12-19
+Owner terminal output: Windows, JDK 25.0.1, Maven 3.9.11, Java release 21 compilation, PostgreSQL 17.12; `mvnw.cmd -U -Ppostgres-it clean verify` passed 16 unit and 4 integration cases (20 total), no failures/errors/skips. Java enforcer now accepts JDK 21–25. User-provided GitHub Actions screenshot showed successful run #3 after restoring wrapper executable permission, commit `3373dec`. Original Phase 0 sandbox limitation was resolved on the owner/CI baseline.
+
+# Phase 1A verification — 2026-12-20
+
+Baseline cloned from GitHub `main`: `3373dec1f49043b7324db418c5e08aa84f0ced7b`. V1 SQL and Maven POM unchanged from that commit. Linux amd64, OpenJDK runtime/compiler module 21.0.13.1, Maven 3.9.11, Spring Boot 3.5.16, real PostgreSQL 17.6 (native temporary loopback-only cluster, no Docker/H2). All records simulated.
+
+Actual sandbox command (Maven installed from the same pinned version, local dependency cache, explicit compiler workaround because the runtime lacks ct.sym):
+```bash
+mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
+  -Dmaven.compiler.release= -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 clean verify
+```
+One initial offline attempt could not resolve uncached Maven Clean Plugin; subsequent download through workspace proxy with CA verification resolved it. No code or DB failure was hidden. The upgraded DB originally had only V1 installed; Flyway validated and applied V2, then 55 tests passed. The same 55-case suite passed on fresh V1+V2 install and on a repeated run as non-superuser schema owner. The final change added redirected URL safety and concurrent funding with the same recipient. Final full verification on the migrated, non-superuser-owned DB:
+
+| Suite | Passed | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| MonetaryPolicyTest | 16 | 0 | 0 | 0 |
+| TestDatabaseGuardTest | 12 | 0 | 0 | 0 |
+| FoundationPostgresIT | 4 | 0 | 0 | 0 |
+| LedgerSchemaPostgresIT | 27 | 0 | 0 | 0 |
+| Total | 59 | 0 | 0 | 0 |
+
+Maven BUILD SUCCESS, 28.389 s (cached local run, not a benchmark). Verification checks covered migration version and reserve, exact sealed FUND journal, missing journal/draft rejection specifically at COMMIT, six malformed posting templates, wrong account type, directly inserted posted journal, edits/deletes/reseal/late append, projection edits, reserve uniqueness, owner/currency/amount/kind constraints, duplicate posting, rollback after seal, competing funding on the shared reserve including same recipient, and independent balance derivation. The final suite reused the migrated test DB containing earlier immutable test history and verified no duplicate reserve or migration.
+
+## Optional privilege smoke (separate from test counts)
+A separate temporary cluster had a non-superuser migration identity and fresh non-superuser runtime role. Applied `docs/sql/runtime-grants.sql` as migration owner and connected as runtime for `docs/sql/runtime-role-smoke.sql`. One funding operation committed. Runtime denied direct balance update, posting deletion, journal timestamp change, truncate and schema alteration. Post-commit comparison against ledger-derived view reported no mismatches. This is PostgreSQL role evidence, not HTTP authorization or production configuration.
+
+## Scope and outstanding verification
+No Phase 1A Windows or hosted CI run yet; requires full JDK 21–25 without compiler override, owner's PostgreSQL 17.12 and dedicated ledgercore_test DB. Test DB guard checks ordinary configured URLs, not a sandbox against arbitrary custom code/data source configuration. Owner/admin can bypass DDL/trigger protection; production separation not deployed. FUND only; no transfer, withdrawals, reversal, 100-client double-spending test, idempotency, full reconciliation job, event processing, auth or benchmark claims. No real money. Do not advance before owner verification.
+
+Expected owner command with ledgercore_test credentials set: `mvnw.cmd -Ppostgres-it clean verify`.
