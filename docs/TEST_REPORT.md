@@ -140,3 +140,44 @@ mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
   -Dit.test=TransferPostgresIT,LedgerServicePostgresIT failsafe:integration-test failsafe:verify
 ```
 48/48 service tests passed, zero failures/errors/skips (55.840 s), including raw SQL rejection and observed lock wait using runtime permissions. This is a repeat of 48 unique tests, not additional cases. No production role configuration or HTTP authorization is claimed. [Filtered evidence](evidence/phase2a-verification.txt).
+
+## Phase 2A — owner and hosted verification, 2026-12-20
+Owner Windows screenshot showed 79 PostgreSQL integration cases, no failures/errors/skips and BUILD SUCCESS (10:12). GitHub Actions runs #9 (main) and #10 (phase-2a) passed at `f97e3cf`. This supersedes the Phase 2A pending verification note.
+
+# Phase 2B verification — 2026-12-20
+
+Exact baseline: `f97e3cf67c228fb84db279d3441014d368733b34`. V1–V3, POM, wrapper and CI unchanged. Environment: Linux amd64, Java runtime/compiler 21.0.13.1, Maven 3.9.11, PostgreSQL 17.6 native disposable loopback cluster, non-superuser migration owner. No H2 or database mocks.
+
+Actual full command, with dedicated ledgercore_test credentials:
+```bash
+mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
+  -Dmaven.compiler.release= -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 clean verify
+```
+
+Initial upgrade: Flyway validated V1–V3 and applied V4 only to the prior Phase 2A PostgreSQL database containing committed simulated funding/transfer history. 39 unit + 95 integration = 134/134 tests passed (55.485 s). The expanded test set adds concurrent rejected-request replay and a deferred commit failure after a completed claim, plus direct truncate rejection in an existing schema case.
+
+Final expanded suite on a fresh PostgreSQL database: Flyway applied V1–V4; executable Boot JAR packaged; BUILD SUCCESS (88 s, not a benchmark).
+
+| Suite | Passed | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| MonetaryPolicyTest | 16 | 0 | 0 | 0 |
+| TestDatabaseGuardTest | 12 | 0 | 0 | 0 |
+| IdempotencyPolicyTest | 11 | 0 | 0 | 0 |
+| FoundationPostgresIT | 4 | 0 | 0 | 0 |
+| LedgerSchemaPostgresIT | 27 | 0 | 0 | 0 |
+| LedgerServicePostgresIT | 24 | 0 | 0 | 0 |
+| TransferPostgresIT | 24 | 0 | 0 | 0 |
+| IdempotencyPostgresIT | 18 | 0 | 0 | 0 |
+| Total | 136 | 0 | 0 | 0 |
+
+Keyed checks: funding and transfer exact replay, later balance change, payload conflicts, actor/operation/key scope and case, stable insufficient-funds rejection after funding, pre-claim validation, unexpected SQL rollback and key reuse, caller rollback, deferred commit failure, eight concurrent same-key requests (one journal), concurrent differing requests (one winner), concurrent repeated rejection, observed database unique-key wait with winner rollback and takeover, pending commit denial, invalid success fingerprint and duplicate link, terminal mutation denial, and a real balance-cap rejection using rollback-only bounded funding journals. The cap test verifies savepoint rollback and replay within its caller transaction, then rolls back the entire test; it does not leave a committed saturated reserve. Every applicable case independently checks projections versus derived balances. The restart proof uses a fixed test-only scope: it creates one receipt on a fresh database; later JVMs verify and replay that same receipt without another credit.
+
+Normal Java release compilation remains pending owner/CI because sandbox Java has no ct.sym. No automatic retries, key expiration, authentication, HTTP business routes, reversals, reconciliation job, 100-client benchmark or production security claim. Owner verification command: `mvnw.cmd -Ppostgres-it clean verify` (39 unit, 97 integration).
+
+## Restricted runtime replay (separate)
+Fresh non-superuser schema owner applied V4 grants; non-superuser ledgercore_runtime passed funding smoke (eight privilege denials and independent projection check). With Flyway disabled and runtime credentials, executed in a new JVM:
+```bash
+mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
+  -Dit.test=IdempotencyPostgresIT,TransferPostgresIT,LedgerServicePostgresIT failsafe:integration-test failsafe:verify
+```
+66/66 service tests passed, zero failures/errors/skips (35.469 s). The restart case logged "replayed prior JVM receipt without another credit", verifying the database record from the previous full run. This is a repeat of 66 unique tests, not additional cases. No production role configuration or HTTP authorization is claimed. [Filtered evidence](evidence/phase2b-verification.txt).

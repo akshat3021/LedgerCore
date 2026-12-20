@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-SNAPSHOT — Phase 2B
+- Add V4 immutable terminal idempotency claims, versioned SHA-256 request fingerprint and constrained success link.
+- Add keyed funding and transfer service; unique claim, replay, conflict detection and savepoint-based deterministic rejection handling.
+- PostgreSQL remains the only projection writer. Legacy internal unkeyed methods preserved for tests and setup.
+- No public mutations, retry policy, authorization or key expiry.
+
 ## 0.1.0-SNAPSHOT — Phase 2A
 - Add V3 atomic user-to-user TRANSFER template and locked balance checks; preserve V1/V2 and existing grants.
 - Share one JDBC journal writer between funding and transfer services; map only insufficient-funds SQLSTATE to a domain error.

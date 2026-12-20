@@ -51,7 +51,22 @@ BEGIN
         RAISE EXCEPTION 'runtime unexpectedly allowed to alter schema';
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
-    RAISE NOTICE 'runtime funding and five privilege denials passed';
+    BEGIN
+        UPDATE idempotency_record SET request_hash=decode(repeat('00',32),'hex') WHERE FALSE;
+        RAISE EXCEPTION 'runtime unexpectedly allowed to edit a request fingerprint';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+        DELETE FROM idempotency_record WHERE FALSE;
+        RAISE EXCEPTION 'runtime unexpectedly allowed to delete idempotency history';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+        TRUNCATE idempotency_record;
+        RAISE EXCEPTION 'runtime unexpectedly allowed to truncate idempotency history';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    RAISE NOTICE 'runtime funding and eight privilege denials passed';
 END;
 $$;
 COMMIT;

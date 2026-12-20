@@ -20,7 +20,11 @@ class LedgerRepository {
     record PostedJournal(UUID transactionId, UUID journalId, Instant postedAt) {}
 
     /** Caller owns the transaction. The database rejects unfinished journals. */
-    PostedJournal post(Kind kind, UUID sourceId, UUID destinationId, UUID actorId, String currency, long amount) {
+    PostedJournal post(LedgerRequest request) {
+        Kind kind = request.kind();
+        UUID sourceId = request.sourceId(), destinationId = request.destinationId(), actorId = request.actorId();
+        String currency = request.currency();
+        long amount = request.amountMinor();
         UUID transactionId = UUID.randomUUID();
         UUID journalId = UUID.randomUUID();
         requireRows(jdbc.update("""

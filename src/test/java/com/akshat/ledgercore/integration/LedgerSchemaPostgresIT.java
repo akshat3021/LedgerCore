@@ -36,6 +36,8 @@ class LedgerSchemaPostgresIT {
         assertEquals(1, jdbc.queryForObject(
                 "SELECT count(*) FROM flyway_schema_history WHERE version = '3' AND success", Integer.class));
         assertEquals(1, jdbc.queryForObject(
+                "SELECT count(*) FROM flyway_schema_history WHERE version = '4' AND success", Integer.class));
+        assertEquals(1, jdbc.queryForObject(
                 "SELECT count(*) FROM account WHERE account_type = 'SYSTEM_RESERVE'", Integer.class));
         assertEquals(RESERVE, jdbc.queryForObject(
                 "SELECT id FROM account WHERE account_type = 'SYSTEM_RESERVE'", UUID.class));
@@ -183,6 +185,7 @@ class LedgerSchemaPostgresIT {
         rejected("23514", c -> execute(c, "DELETE FROM account WHERE id = ?", f.user()));
         rejected("23514", c -> execute(c, "DELETE FROM ledger_currency WHERE currency_code = 'INR'"));
         rejected("23514", c -> execute(c, "TRUNCATE posting"));
+        rejected("23514", c -> execute(c, "TRUNCATE idempotency_record"));
         assertEquals(100, balance(f.user()));
         assertDerivedMatchesProjection();
     }

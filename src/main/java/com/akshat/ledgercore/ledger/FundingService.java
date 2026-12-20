@@ -3,7 +3,6 @@ package com.akshat.ledgercore.ledger;
 import java.util.UUID;
 
 import com.akshat.ledgercore.account.AccountService;
-import com.akshat.ledgercore.account.AccountSnapshot;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,22 +22,9 @@ public class FundingService {
 
     @Transactional
     public FundingReceipt fund(UUID destinationAccountId, UUID actorId, String currency, long amountMinor) {
-        if (destinationAccountId == null) throw new IllegalArgumentException("Destination account ID is required");
-        if (actorId == null) throw new IllegalArgumentException("Actor ID is required");
-        MonetaryPolicy.requireCurrency(currency);
-        MonetaryPolicy.requireOperationAmount(amountMinor);
-
-        AccountSnapshot destination = accounts.getAccount(destinationAccountId);
-        if (destination.type() != AccountSnapshot.Type.USER_LIABILITY
-                || !"ACTIVE".equals(destination.status()) || !currency.equals(destination.currency())) {
-            throw new IllegalArgumentException("Funding requires an active user account in the requested currency");
-        }
-        AccountSnapshot reserve = accounts.getSystemReserve(currency);
-        // The seal validates the template, serializes conflicting writers
-        // and enforces balance limits on the actual locked balances.
-        var posted = ledger.post(LedgerRepository.Kind.FUND, reserve.accountId(), destination.accountId(),
-                actorId, currency, amountMinor);
-        return new FundingReceipt(posted.transactionId(), posted.journalId(), reserve.accountId(),
-                destination.accountId(), actorId, currency, amountMinor, posted.postedAt());
+        var request = LedgerRequest.fund(accounts, destinationAccountId, actorId, currency, amountMinor);
+        var posted = ledger.post(request);
+        return new FundingReceipt(posted.transactionId(), posted.journalId(), request.sourceId(),
+                destinationAccountId, actorId, currency, amountMinor, posted.postedAt());
     }
 }

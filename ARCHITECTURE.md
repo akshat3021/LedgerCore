@@ -6,14 +6,14 @@ A modular monolith and a single PostgreSQL database provide one transaction boun
 References: https://docs.spring.io/spring-boot/3.5/system-requirements.html ; https://docs.spring.io/spring-boot/3.5/how-to/data-initialization.html ; https://maven.apache.org/tools/wrapper/
 
 ## Application boundaries
-Base package `com.akshat.ledgercore`. The entry point, security shell, monetary policy, configuration, reference migration, sealed ledger schema and internal account/funding/transfer services are implemented. Add packages as real functionality arrives, not empty placeholder classes.
+Base package `com.akshat.ledgercore`. The entry point, security shell, monetary policy, configuration, reference migration, sealed ledger schema, internal account/funding/transfer services and durable keyed execution are implemented. Add packages as real functionality arrives, not empty placeholder classes.
 
 | Package (planned unless implemented) | Ownership |
 |---|---|
 | ledger (implemented funding and transfers) | monetary policy; FundingService and TransferService orchestrate sealed journals through LedgerRepository |
 | account (implemented create/read only) | account creation, metadata/balance snapshot and internal reserve lookup; ownership policy later |
-| transaction | future reversal and idempotency orchestration |
-| idempotency | request fingerprint and durable replay |
+| transaction | future reversal orchestration |
+| idempotency (implemented in ledger package) | IdempotentLedgerService, LedgerRequest fingerprint and IdempotencyRepository |
 | persistence | shared SQL conventions; JDBC repositories with their owning domain |
 | api | validated DTOs and stable error contracts |
 | security (foundation implemented) | authentication, authorization, owner/admin scope |
@@ -35,9 +35,9 @@ flowchart TD
   W[Future publisher] --> O
 ```
 
-Only health is exposed through Phase 2A. No network business endpoint before authorization boundaries are implemented and tested.
+Only health is exposed through Phase 2B. No network business endpoint before authorization boundaries are implemented and tested.
 
-## Accounting schema (V1–V3 implemented; later tables planned)
+## Accounting schema (V1–V4 implemented; later tables planned)
 All timestamps are timestamptz. Application-assigned UUIDs identify accounts, operations, journals and postings. Currency is INR; composite keys enforce currency consistency. Amounts and projections use BIGINT; the independently derived balance view uses NUMERIC aggregation.
 
 | Table / view | Status and responsibility |
@@ -49,7 +49,7 @@ All timestamps are timestamptz. Application-assigned UUIDs identify accounts, op
 | journal | V2; unique transaction reference; DRAFT -> POSTED exactly once, generated posted_at |
 | posting | V2; immutable positive debit/credit entries, same-currency composite FKs, uniqueness by journal/account/direction |
 | ledger_derived_balance | V2; independent read-only projection from posted entries, including zero-balance accounts |
-| idempotency_record | Phase 2; scoped key, versioned fingerprint, durable outcome |
+| idempotency_record | V4; unique actor/operation/key, versioned fingerprint, immutable terminal result, unique transaction reference |
 | reconciliation_run | Phase 3; independent consistent snapshot discrepancies |
 | outbox_event | Phase 4; durable event and lease/retry state |
 
@@ -58,14 +58,19 @@ All timestamps are timestamptz. Application-assigned UUIDs identify accounts, op
 
 `FundingService` validates non-null destination/actor, exact INR and bounded positive long amount, verifies an active liability destination, then calls the shared package-local `LedgerRepository`. The repository inserts the business transaction, draft journal and exact two postings, then seals with UPDATE ... RETURNING posted_at. It returns immutable receipt facts (IDs, actor, currency, amount, DB-generated posted timestamp), never a stale or uncommitted balance promise. Java does not update account_balance or acquire additional, differently ordered account locks. The V3 seal validates and locks actual account rows and updates the bounded projections at seal time. The service deliberately performs no racy balance-cap precheck: database rejection propagates and rolls back.
 
-Public service methods are Spring-managed: writes use default REQUIRED propagation, reads are read-only transactions. A standalone call returns only after Spring commits; within an existing transaction the receipt is provisional until that transaction commits. Unchecked validation/JDBC errors propagate; no exception is swallowed or retried, and identical funding requests create distinct transactions until Phase 2 idempotency. Actor/owner UUIDs are trusted internal metadata, not authentication. No endpoint exposes these operations yet.
+Public service methods are Spring-managed: writes use default REQUIRED propagation, reads are read-only transactions. A standalone call returns only after Spring commits; within an existing transaction the receipt is provisional until that transaction commits. Unchecked validation/JDBC errors propagate; no exception is swallowed or retried, and legacy unkeyed calls create distinct transactions; use the keyed service for replay. Actor/owner UUIDs are trusted internal metadata, not authentication. No endpoint exposes these operations yet.
 
 ## Transfer service (Phase 2A)
-`TransferService` validates distinct eligible user accounts, currency and bounded positive amounts. It calls the same JDBC writer as funding, using the TRANSFER kind. The seal is the sole balance authority: locks accounts in PostgreSQL UUID order, then checks live source and destination balances, then applies the exact debit/credit deltas. SQLSTATE P2001 alone maps to InsufficientFundsException; other database failures propagate. A failed seal aborts the SQL transaction and all earlier rows roll back. No Java-side balance precheck, direct balance edits, automatic retry or idempotency. Multiple operations in one caller transaction may still create deadlocks across different account pairs.
+`TransferService` validates distinct eligible user accounts, currency and bounded positive amounts. It calls the same JDBC writer as funding, using the TRANSFER kind. The seal is the sole balance authority: locks accounts in PostgreSQL UUID order, then checks live source and destination balances, then applies the exact debit/credit deltas. SQLSTATE P2001 alone maps to InsufficientFundsException; other database failures propagate. A failed seal aborts the SQL transaction and all earlier rows roll back. No Java-side balance precheck, direct balance edits or automatic retry. Legacy unkeyed calls do not deduplicate. Multiple operations in one caller transaction may still create deadlocks across different account pairs.
 
-## V2/V3 write protocol
-Within one database transaction: insert account (when needed; projected balance initialized at zero), insert FUND or TRANSFER financial_transaction, insert DRAFT journal, insert source DEBIT and destination CREDIT for the exact transaction amount, then update journal.state to POSTED. The seal locks the two account rows in PostgreSQL UUID order using FOR NO KEY UPDATE, which is compatible with foreign-key KEY SHARE locks. It rejects any template other than exactly those two postings and stamps posted_at. An AFTER trigger increments both projections for FUND, or subtracts from source and adds to destination for TRANSFER. V3 reads both current balances while holding the canonical locks, rejecting insufficient funds with SQLSTATE P2001 before sealing. Deferred constraint triggers reject a financial transaction or draft without a posted journal at COMMIT. A caller cannot append entries to a sealed journal. All changes roll back together on error.
+## Durable idempotency (Phase 2B)
+The separate keyed service shares validation and the journal writer with the legacy inner services. Validate account metadata and request shape before claiming. Keys are case-sensitive, 1–128 ASCII letters/digits or ._:-, scoped to actor UUID and operation. Hash the UTF-8 canonical form `v1|kind|actor|source|destination|currency|amountMinor` (lowercase UUID format, canonical positive decimal amount) with SHA-256. PostgreSQL checks the success link against the same fingerprint and immutable posted transaction. No raw key logging or expiry.
 
-The shared repository is internal; only the explicit FUND and TRANSFER templates are allowed. Additional kinds and account lifecycle changes require versioned migrations and new tests. Extending standard DRAFT/POSTED rules does not require rewriting V1 or V2. Projection consistency is maintained via the trusted seal trigger and checked independently with ledger_derived_balance; the view is not an automatic repair. The database owner can override DDL, so future application runtime role isolation is essential (see docs/DATABASE_ROLES.md). No client-facing authorization or HTTP business API in Phase 2A.
+Under READ COMMITTED, INSERT ON CONFLICT DO NOTHING claims the key. The unique constraint waits for a competing transaction; use a separate SELECT afterward to see its committed terminal outcome. The loser of a rollback can insert the claim. A different fingerprint raises IdempotencyConflictException. A successful claim and ledger write commit together, and both first response and replay read immutable receipt values from the database. The nested JDBC savepoint covers only ledger writes: P2001/P2002 roll them back and record the corresponding rejection in the surrounding claim transaction. Unexpected failures propagate and roll back everything. No independently committed pending claim, no stale in-memory cache, no automatic retries. Receipts within a caller transaction remain provisional until commit; no claim of exactly-once network delivery.
 
-Index choices: unique (journal_id, account_id, direction) supports journal lookup; posting(account_id) supports derivation/history. Add transfer history, idempotency and reversal indexes when corresponding queries exist.
+## V2/V3/V4 write protocol
+Within one database transaction: insert account (when needed; projected balance initialized at zero), insert FUND or TRANSFER financial_transaction, insert DRAFT journal, insert source DEBIT and destination CREDIT for the exact transaction amount, then update journal.state to POSTED. The seal locks the two account rows in PostgreSQL UUID order using FOR NO KEY UPDATE, which is compatible with foreign-key KEY SHARE locks. It rejects any template other than exactly those two postings and stamps posted_at. An AFTER trigger increments both projections for FUND, or subtracts from source and adds to destination for TRANSFER. V3/V4 read both current balances while holding the canonical locks, rejecting insufficient funds with SQLSTATE P2001 before sealing. Deferred constraint triggers reject a financial transaction or draft without a posted journal at COMMIT. A caller cannot append entries to a sealed journal. All changes roll back together on error.
+
+The shared repository is internal; only the explicit FUND and TRANSFER templates are allowed. Additional kinds and account lifecycle changes require versioned migrations and new tests. Extending standard DRAFT/POSTED rules does not require rewriting V1 or V2. Projection consistency is maintained via the trusted seal trigger and checked independently with ledger_derived_balance; the view is not an automatic repair. The database owner can override DDL, so future application runtime role isolation is essential (see docs/DATABASE_ROLES.md). No client-facing authorization or HTTP business API in Phase 2B.
+
+Index choices: unique (journal_id, account_id, direction) supports journal lookup; posting(account_id) supports derivation/history. The V4 primary key and unique transaction reference support idempotency lookups. Add transfer history and reversal indexes when corresponding queries exist.
