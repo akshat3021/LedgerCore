@@ -61,3 +61,43 @@ A separate temporary cluster had a non-superuser migration identity and fresh no
 No Phase 1A Windows or hosted CI run yet; requires full JDK 21–25 without compiler override, owner's PostgreSQL 17.12 and dedicated ledgercore_test DB. Test DB guard checks ordinary configured URLs, not a sandbox against arbitrary custom code/data source configuration. Owner/admin can bypass DDL/trigger protection; production separation not deployed. FUND only; no transfer, withdrawals, reversal, 100-client double-spending test, idempotency, full reconciliation job, event processing, auth or benchmark claims. No real money. Do not advance before owner verification.
 
 Expected owner command with ledgercore_test credentials set: `mvnw.cmd -Ppostgres-it clean verify`.
+
+## Phase 1A — owner and hosted verification, 2026-12-20
+
+Owner Windows screenshot showed `mvnw.cmd -Ppostgres-it clean verify`, 31 PostgreSQL integration tests (Foundation 4; LedgerSchema 27), zero failures/errors/skips and BUILD SUCCESS. GitHub Actions screenshot showed runs #5 on main and #6 for phase-1a successful at `ac87d20`. These owner/CI results supersede the outstanding Phase 1A verification note above.
+
+# Phase 1B verification — 2026-12-20
+
+Exact baseline: `ac87d2042f587d167b9b2b72f0a8b62734191a5f`. V1/V2, POM and CI unchanged. Environment: Linux amd64, Java runtime/compiler module 21.0.13.1, Maven 3.9.11, real PostgreSQL 17.6, isolated loopback test cluster, non-superuser migration owner. No H2 or database mocks.
+
+Actual full-suite command with test-only LEDGER_DB_URL, LEDGER_DB_USER and LEDGER_DB_PASSWORD set:
+```bash
+mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
+  -Dmaven.compiler.release= -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 clean verify
+```
+
+| Suite | Passed | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| MonetaryPolicyTest | 16 | 0 | 0 | 0 |
+| TestDatabaseGuardTest | 12 | 0 | 0 | 0 |
+| FoundationPostgresIT | 4 | 0 | 0 | 0 |
+| LedgerSchemaPostgresIT | 27 | 0 | 0 | 0 |
+| LedgerServicePostgresIT | 24 | 0 | 0 | 0 |
+| Total | 83 | 0 | 0 | 0 |
+
+Both full runs passed: previously migrated V2 database (44.056 s), fresh database applying V1+V2 (42.948 s). Flyway validation and Boot executable packaging succeeded. Times are cached local verification runs, not benchmarks. New service coverage: zero-balance account creation and readback, same-owner account independence, reserve lookup, invalid amounts/currencies and identifiers, exact durable receipt/postings, repeated funding semantics, rollback of account creation plus funding, rollback of existing-account updates, partial SQL rejection, deferred commit rejection after a service seal, overlapping funding and independent projection verification.
+
+## Separate runtime-role check
+
+After fresh full verification, the role grants script ran as non-superuser migration owner. The existing runtime smoke ran as non-superuser ledgercore_runtime: one funding operation, five privilege denials, independent post-commit balance comparison. With runtime credentials and SPRING_FLYWAY_ENABLED=false, the already compiled service suite was repeated:
+```bash
+mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
+  -Dit.test=LedgerServicePostgresIT failsafe:integration-test failsafe:verify
+```
+24/24 passed (25.260 s), zero failures/errors/skips. This is a separate repeat, not an additional 24 unique test cases. See [filtered verification output](evidence/phase1b-verification.txt).
+
+## Pending
+
+The sandbox compiler uses explicit Java 21 source/target because ct.sym is absent. Standard release compilation and the Phase 1B Windows/CI run remain pending. Repeated funding is not idempotent, owner/actor metadata is not authentication, and transfer safety, reversals, reconciliation jobs, public financial APIs and production deployment are not implemented. No benchmark or real-money claim.
+
+Owner: use the dedicated ledgercore_test database and run `mvnw.cmd -Ppostgres-it clean verify` (expected 28 unit + 55 integration).

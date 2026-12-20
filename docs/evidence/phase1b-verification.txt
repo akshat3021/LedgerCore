@@ -1,0 +1,49 @@
+LedgerCore Phase 1B — filtered sandbox verification output
+Baseline ac87d2042f587d167b9b2b72f0a8b62734191a5f
+Environment: Java 21.0.13.1, Maven 3.9.11, PostgreSQL 17.6. See TEST_REPORT.md for exact command and compiler workaround.
+
+=== migrated database, full verification ===
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.222 s -- in com.akshat.ledgercore.integration.TestDatabaseGuardTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.094 s -- in com.akshat.ledgercore.ledger.MonetaryPolicyTest
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+2026-12-20T12:56:03.221+05:30  INFO 132 --- [ledgercore] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.111s)
+2026-12-20T12:56:03.288+05:30  INFO 132 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 2
+2026-12-20T12:56:03.293+05:30  INFO 132 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.63 s -- in com.akshat.ledgercore.integration.FoundationPostgresIT
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.785 s -- in com.akshat.ledgercore.integration.LedgerSchemaPostgresIT
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.756 s -- in com.akshat.ledgercore.integration.LedgerServicePostgresIT
+[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  44.056 s
+[INFO] Finished at: 2026-12-20T12:56:26+05:30
+
+=== fresh database, full verification ===
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.293 s -- in com.akshat.ledgercore.integration.TestDatabaseGuardTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.194 s -- in com.akshat.ledgercore.ledger.MonetaryPolicyTest
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
+2026-12-20T12:57:53.212+05:30  INFO 147 --- [ledgercore] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 2 migrations (execution time 00:00.029s)
+2026-12-20T12:57:53.352+05:30  INFO 147 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-20T12:57:53.366+05:30  INFO 147 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - currency foundation"
+2026-12-20T12:57:53.464+05:30  INFO 147 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - sealed funding ledger"
+2026-12-20T12:57:53.550+05:30  INFO 147 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 2 migrations to schema "public", now at version v2 (execution time 00:00.074s)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.84 s -- in com.akshat.ledgercore.integration.FoundationPostgresIT
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.941 s -- in com.akshat.ledgercore.integration.LedgerSchemaPostgresIT
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.026 s -- in com.akshat.ledgercore.integration.LedgerServicePostgresIT
+[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  42.948 s
+[INFO] Finished at: 2026-12-20T12:58:13+05:30
+
+=== Runtime grants and SQL smoke ===
+Role verified as non-superuser: ledgercore_migrator
+SQL script and post-commit independent balance check passed: runtime-grants.sql
+Role verified as non-superuser: ledgercore_runtime
+runtime funding and five privilege denials passed
+SQL script and post-commit independent balance check passed: runtime-role-smoke.sql
+
+=== Restricted runtime role, service suite repeat ===
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.44 s -- in com.akshat.ledgercore.integration.LedgerServicePostgresIT
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  25.260 s
+[INFO] Finished at: 2026-12-20T12:58:47+05:30

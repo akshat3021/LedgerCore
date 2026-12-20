@@ -2,7 +2,7 @@
 
 A simulated financial transaction-processing engine, built as a modular Java/Spring Boot application with PostgreSQL. The goal is to demonstrate measurable database correctness: balanced journals, atomic transfers, concurrency-safe balances, durable idempotency, compensating reversals and reconciliation.
 
-**Status:** Phase 1A accounting schema. PostgreSQL supports sealed, balanced simulated funding at the database layer; no financial HTTP endpoints or Java funding services exist yet. No real funds, banking integrations, payment gateways or investments are supported. See [PROJECT_STATE.md](PROJECT_STATE.md) for actual verification, and [ROADMAP.md](ROADMAP.md) for gated scope.
+**Status:** Phase 1B internal account and funding services. Spring JDBC orchestrates sealed, balanced simulated funding in one Spring-managed transaction; PostgreSQL remains the only balance projection writer. No financial HTTP endpoints exist yet. No real funds, banking integrations, payment gateways or investments are supported. See [PROJECT_STATE.md](PROJECT_STATE.md) for actual verification, and [ROADMAP.md](ROADMAP.md) for gated scope.
 
 ## Technology
 - Java 21 release target (build JDK 21–25), Spring Boot 3.5.16, Maven Wrapper (Maven 3.9.11).
@@ -34,7 +34,7 @@ Never commit your password; `.env.example` is illustrative and **not loaded auto
 # Configure the separate disposable ledgercore_test DB and its credentials.
 .\mvnw.cmd -Ppostgres-it clean verify
 ```
-The PostgreSQL profile requires an explicitly configured real PostgreSQL database named exactly `ledgercore_test` and checks the resolved connection URL before Spring starts migrations. Integration tests commit bounded simulated data and intentionally retain immutable history, so use only a dedicated disposable test database. Repeated test runs append small test records with fresh UUIDs. Never point it at production or shared data. The CI workflow supplies an isolated PostgreSQL service. Unit tests alone do not validate database locking, transaction atomicity or concurrency. The real PostgreSQL suite checks schema integrity and overlapping funding of different and identical recipient accounts; transfer safety and idempotency remain unimplemented.
+The PostgreSQL profile requires an explicitly configured real PostgreSQL database named exactly `ledgercore_test` and checks the resolved connection URL before Spring starts migrations. Integration tests commit bounded simulated data and intentionally retain immutable history, so use only a dedicated disposable test database. Repeated test runs append small test records with fresh UUIDs. Never point it at production or shared data. The CI workflow supplies an isolated PostgreSQL service. Unit tests alone do not validate database locking, transaction atomicity or concurrency. The real PostgreSQL suite checks schema integrity, overlapping funding of different and identical recipient accounts, internal service validation, persisted receipts and rollback after SQL and deferred-commit failures. Transfer safety and idempotency remain unimplemented.
 
 ## Engineering documentation
 - [Architecture](ARCHITECTURE.md)

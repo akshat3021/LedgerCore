@@ -21,7 +21,7 @@ Every posting has positive magnitude and explicit DEBIT/CREDIT. V2 enables only 
 | Bob withdraws 500 | Bob 500 | Reserve 500 | Bob 2,000, reserve 9,500 |
 | Reverse Alice's transfer (only if Bob still holds >=2,500) | Bob 2,500 | Alice 2,500 | Restores original transfer amounts; in example after withdrawal it must be rejected |
 
-Funding/withdrawal are controlled administrative simulation actions, not direct balance edits. Every transfer requires distinct eligible user accounts; no overdraft. Withdrawal is not initially exposed if scope is reduced. If introduced it uses the same posting path. Reversal is a new balanced journal linked uniquely to an eligible original transfer, requires current recipient balance and authorization; original remains intact. No partial reversal initially.
+Funding is implemented as an internal simulated operation through FundingService; it is not a public or authenticated administrative endpoint yet. Future funding/withdrawal authorization must be enforced before exposure. No operation directly edits balances. Every transfer requires distinct eligible user accounts; no overdraft. Withdrawal is not initially exposed if scope is reduced. If introduced it uses the same posting path. Reversal is a new balanced journal linked uniquely to an eligible original transfer, requires current recipient balance and authorization; original remains intact. No partial reversal initially.
 
 ## Critical invariants and enforcement plan
 | Invariant | Application | Database / transaction |

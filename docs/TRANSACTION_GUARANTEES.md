@@ -1,8 +1,11 @@
 # Transaction lifecycle, guarantees and risk register
 
-**Phase 1A scope:** V2 implements the database-level FUND protocol; transfers, idempotency, reconciliation jobs, outbox and authorization below remain design targets. No business HTTP routes exist.
+**Phase 1B scope:** the Spring-managed internal services call V2’s database-level FUND protocol; transfers, idempotency, reconciliation jobs, outbox and authorization below remain design targets. No business HTTP routes exist.
 
-A Phase 1A funding transaction cannot commit without a sealed journal, and seal validates exactly two equal, correctly directed postings. The documented database lock order and atomically updated projections apply to this funding path only. Rollback reverts the seal, postings and projections together. Ordinary direct DML on immutable ledger history is rejected; privileged schema owners can override controls. See ARCHITECTURE.md and docs/TEST_REPORT.md for scope and evidence.
+A funding transaction cannot commit without a sealed journal, and seal validates exactly two equal, correctly directed postings. The documented database lock order and atomically updated projections apply to this funding path only. Rollback reverts the seal, postings and projections together. Ordinary direct DML on immutable ledger history is rejected; privileged schema owners can override controls. See ARCHITECTURE.md and docs/TEST_REPORT.md for scope and evidence.
+
+## Funding service lifecycle (implemented)
+Account creation is an INSERT with a trigger-generated zero projection. Funding validation is in Java; the transaction boundary spans all JDBC statements and V2's balance updates. The Java read of account metadata does not replace PostgreSQL's lock/bound checks at seal. A single UPDATE RETURNING returns the sealed timestamp; no direct application-side projection UPDATE. A standalone service call commits through its Spring proxy; a participating service joins the caller's transaction and cannot promise independent durability. JDBC/commit failures propagate, allowing rollback of every write. There is no idempotency or retry; never automatically replay an ambiguous funding outcome. Only trusted internal callers exist.
 
 ## Transfer lifecycle (Phase 2)
 1. Authenticate principal (Phase 4 before public exposure), authorize source ownership and operation, validate request shape, canonicalize versioned fields, then hash with SHA-256. Reject self-transfer, invalid currency, non-integer quantities or out-of-bounds amounts.

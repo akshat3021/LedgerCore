@@ -3,28 +3,26 @@
 Owner: Akshat Aswal | Checkpoint date: 2026-12-20 | Version: 0.1.0-SNAPSHOT
 
 ## Current phase
-**PHASE_1A_AWAITING_OWNER_VERIFICATION.** Phase 0 was approved: owner Windows build (JDK 25.0.1 targeting Java 21, PostgreSQL 17.12) 20/20 tests and GitHub Actions run #3 passed at main commit `3373dec1f49043b7324db418c5e08aa84f0ced7b`. Phase 1A was started with owner approval from that actual cloned GitHub baseline. No Phase 1A commit or push performed.
+**PHASE_1B_AWAITING_OWNER_VERIFICATION.** Phase 1A was accepted: owner Windows `mvnw.cmd -Ppostgres-it clean verify` screenshot showed 31 integration cases, no failures/errors/skips and BUILD SUCCESS. GitHub Actions runs #5 (main) and #6 (phase-1a) passed at `ac87d2042f587d167b9b2b72f0a8b62734191a5f`. Phase 1B is implemented against that cloned baseline; no Phase 1B commit or push performed.
 
 ## Implemented and verified
-- Java 21 release target with build JDK 21–25, Spring Boot 3.5.16, Maven 3.9.11, PostgreSQL 17 and JDBC/Flyway. V1 unchanged.
-- V2 creates account, account_balance, financial_transaction, journal, posting and ledger_derived_balance; seeds exactly one system reserve. Account creation initializes a zero projection.
-- Only FUND is enabled. In one SQL transaction, create transaction/draft, post reserve debit + user credit, seal exactly once. Seal validates exact accounts/directions/amounts/count; deferred checks reject COMMIT without a posted journal. Both projections are incremented atomically, under database UUID-ordered account locks.
-- Journal, postings, transaction and account identity cannot be changed/deleted by ordinary DML. No direct projection edits or TRUNCATE. Separate migration/runtime role grant design and reproducible smoke verified with non-superusers.
-- Independent numeric balance derivation agrees with stored projections, including after simultaneous funding of different and identical recipients and explicit rollback after seal.
-- Test guard requires explicit dedicated `ledgercore_test` URL before context initialization, rejects separate Flyway/Hikari URL overrides. No business HTTP routes.
-- Final sandbox suite: 28 unit and 31 real PostgreSQL integration cases = **59/59**, zero failures/errors/skips. Earlier 55-case suite also passed on V1 upgrade, fresh installation and repeat using PostgreSQL 17.6. Runtime privilege smoke separately passed (one funding operation, five denials and independent balance comparison). See docs/TEST_REPORT.md for commands and exact scope.
+- Java 21 release target (build JDK 21–25), Spring Boot 3.5.16, Maven 3.9.11, PostgreSQL 17 and JDBC/Flyway. V1/V2 and toolchain unchanged.
+- V2 seals exact two-posting FUND journals, rejects incomplete commits, protects posted history and updates both projections atomically using database UUID-ordered account locks. User accounts start with zero balance; reserve is unique per currency.
+- Internal AccountService creates and reads user accounts and looks up the reserve; FundingService validates input and orchestrates transaction, draft, postings and seal in one Spring JDBC transaction. Returned receipts identify persisted financial transactions and journals.
+- No direct Java balance writes; no business HTTP routes. Actor and owner UUIDs are trusted internal metadata, not authentication.
+- Tests cover persisted receipts, validation, rollback after partial writes and after seal, deferred commit failures, concurrent same-account funding, and independent balance derivation.
+- Full sandbox suite: **83/83** (28 unit + 55 real PostgreSQL integration), zero failures/errors/skips, on both previously migrated and fresh databases with non-superuser schema owner. Separate restricted-runtime replay passed all 24 service tests; role smoke passed one funding operation, five privilege denials and independent balance comparison. See docs/TEST_REPORT.md.
 
-## Phase 1A gate
-- [x] Accounting schema and versioned migration with V1 preserved.
-- [x] Deterministic funding template, one reserve, zero initial projections, same-currency keys and bounded amounts.
-- [x] Deferred commit validation, sealed journal/posted history guards, transaction rollback and derived balance comparison.
-- [x] Real PostgreSQL test evidence including two overlapping-funding cases, migration upgrade, fresh install and repeat.
-- [x] Document migration/runtime separation and verify optional runtime grants in isolated database.
-- [x] Keep API closed; do not expose real-money functionality.
-- [ ] Owner Windows verification and GitHub Actions for Phase 1A.
+## Phase 1B gate
+- [x] Account creation and read paths using explicit JDBC and database-created zero balances.
+- [x] Validated internal FUND service and durable receipts for standalone successful transactions.
+- [x] Preserve V1/V2 single authoritative seal/projection path; no public mutations.
+- [x] Real PostgreSQL tests including failure atomicity and concurrent funding.
+- [x] Repeat on fresh database and validate new service methods using restricted runtime grants.
+- [ ] Owner Windows full verification and hosted CI; then checkpoint commit/tag.
 
 ## Design decisions and limitations
-V2 intentionally allows only FUND and ACTIVE account creation; transfer, withdrawal, reversal, status change, ownership authorization and idempotency must be implemented in later approved phases. Projection writes moved into trusted database triggers rather than duplicating application-side updates. No full ledger service/reconciliation job, outbox, performance benchmark or public demo. The depth guard is defense against accidental DML, not a security boundary; a database owner/superuser can change DDL or disable triggers. Optional distinct runtime grants were tested with non-superusers in the temporary sandbox, not deployed to the owner's database. Standard Java 21 release compilation of Phase 1A remains for owner/CI; sandbox compiler lacks release metadata and used explicit Java 21 source/target. The test DB retains small simulated immutable funding history between runs; always use the dedicated ledgercore_test DB. No real funds.
+Spring's default REQUIRED transaction propagation allows composable operations; a receipt inside an outer transaction is provisional until its commit. No idempotency or automatic retries yet: repeated identical valid requests create separate FUND operations. Account ownership authorization, transfers, withdrawals, reversals and status changes remain future phase work. Database owner/superuser can bypass DDL controls. Runtime-role verification is isolated sandbox evidence, not a deployed permission or public security claim. The sandbox runtime lacks ct.sym, so Java 21 source/target was used instead of the normal release compiler flag; the normal Phase 1B build is pending owner/CI. Use only the disposable ledgercore_test database; tests retain small simulated history. No real funds.
 
 ## Next proposed task (not started)
-Phase 1B — internal Spring JDBC account and funding services, validation, repository orchestration and Java transaction boundaries, using V2's single trusted seal/projection path. Add service-level PostgreSQL tests, including rollback; keep financial HTTP routes closed until authentication and ownership verified. Proceed only after owner reviews and verifies Phase 1A.
+Phase 2A — atomic user-to-user transfers using a new V3 migration, exact balanced posting rules, locked balance checks and rollback tests. Phase 2B — durable idempotency and replay/conflict tests. Keep HTTP mutations closed. Proceed only after owner verification and approval.

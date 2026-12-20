@@ -6,8 +6,8 @@ Account ownership, controlled funding, immutable balanced double-entry transacti
 | Phase | Gate / deliverables |
 |---|---|
 | 0 Foundation | Toolchain pinned; migration applies; build/tests evidenced; safe no-mutation shell; invariants and schema documented; local setup + CI + state |
-| 1A Ledger schema | V2 sealed funding schema, database projections, reserve, immutable posted data, invalid-commit and rollback tests; owner verification pending |
-| 1B Account/funding service | Explicit Spring JDBC account creation and simulated funding orchestration; service-level validation and tests, no public mutations |
+| 1A Ledger schema | V2 sealed funding schema, database projections, reserve, immutable posted data, invalid-commit and rollback tests; Windows and CI verified at ac87d20 |
+| 1B Account/funding service | Explicit Spring JDBC account creation and simulated funding orchestration; service-level validation and tests, no public mutations; owner verification pending |
 | 2 Transactions | Atomic transfers, row locks, deterministic idempotency and rollback; scenarios A/C/D/H; no public mutation exposure |
 | 3 Reliability | Reversals + independent reconciliation; scenarios B/E/F/G including 100 requests, separate infrastructure errors; no silent repairs |
 | 4 Security/events | Auth/ownership and admin isolation, outbox and recovery, real observability, bounded public demo; authorization and failure tests |
