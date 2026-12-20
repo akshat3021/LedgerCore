@@ -14,11 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class FundingService {
     private final AccountService accounts;
-    private final FundingRepository funding;
+    private final LedgerRepository ledger;
 
-    FundingService(AccountService accounts, FundingRepository funding) {
+    FundingService(AccountService accounts, LedgerRepository ledger) {
         this.accounts = accounts;
-        this.funding = funding;
+        this.ledger = ledger;
     }
 
     @Transactional
@@ -34,8 +34,11 @@ public class FundingService {
             throw new IllegalArgumentException("Funding requires an active user account in the requested currency");
         }
         AccountSnapshot reserve = accounts.getSystemReserve(currency);
-        // The V2 seal validates the template, serializes conflicting writers
+        // The seal validates the template, serializes conflicting writers
         // and enforces balance limits on the actual locked balances.
-        return funding.post(reserve.accountId(), destination.accountId(), actorId, currency, amountMinor);
+        var posted = ledger.post(LedgerRepository.Kind.FUND, reserve.accountId(), destination.accountId(),
+                actorId, currency, amountMinor);
+        return new FundingReceipt(posted.transactionId(), posted.journalId(), reserve.accountId(),
+                destination.accountId(), actorId, currency, amountMinor, posted.postedAt());
     }
 }

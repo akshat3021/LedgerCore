@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-SNAPSHOT — Phase 2A
+- Add V3 atomic user-to-user TRANSFER template and locked balance checks; preserve V1/V2 and existing grants.
+- Share one JDBC journal writer between funding and transfer services; map only insufficient-funds SQLSTATE to a domain error.
+- Verify direct SQL rejection, exact receipts, rollback, real lock waiting, competing spends and mixed funding/transfers.
+- Keep HTTP financial routes closed; no idempotency or retries yet.
+
 ## 0.1.0-SNAPSHOT — Phase 1B
 - Add internal account creation/inspection and reserve lookup through Spring JDBC.
 - Add simulated FUND service with one Spring transaction, sealed V2 posting path and immutable receipt.

@@ -8,22 +8,26 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
-class FundingRepository {
+class LedgerRepository {
     private final JdbcTemplate jdbc;
 
-    FundingRepository(JdbcTemplate jdbc) {
+    LedgerRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
-    /** Caller owns the transaction. V2 rejects committing an unfinished journal. */
-    FundingReceipt post(UUID reserveId, UUID destinationId, UUID actorId, String currency, long amount) {
+    enum Kind { FUND, TRANSFER }
+
+    record PostedJournal(UUID transactionId, UUID journalId, Instant postedAt) {}
+
+    /** Caller owns the transaction. The database rejects unfinished journals. */
+    PostedJournal post(Kind kind, UUID sourceId, UUID destinationId, UUID actorId, String currency, long amount) {
         UUID transactionId = UUID.randomUUID();
         UUID journalId = UUID.randomUUID();
         requireRows(jdbc.update("""
                 INSERT INTO financial_transaction
                     (id, kind, currency_code, amount_minor, source_account_id, destination_account_id, actor_id)
-                VALUES (?, 'FUND', ?, ?, ?, ?, ?)
-                """, transactionId, currency, amount, reserveId, destinationId, actorId), 1);
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """, transactionId, kind.name(), currency, amount, sourceId, destinationId, actorId), 1);
 
         requireRows(jdbc.update("""
                 INSERT INTO journal(id, transaction_id, currency_code) VALUES (?, ?, ?)
@@ -32,7 +36,7 @@ class FundingRepository {
         requireRows(jdbc.update("""
                 INSERT INTO posting(id, journal_id, account_id, currency_code, direction, amount_minor)
                 VALUES (?, ?, ?, ?, 'DEBIT', ?), (?, ?, ?, ?, 'CREDIT', ?)
-                """, UUID.randomUUID(), journalId, reserveId, currency, amount,
+                """, UUID.randomUUID(), journalId, sourceId, currency, amount,
                 UUID.randomUUID(), journalId, destinationId, currency, amount), 2);
 
         // The seal validates the exact template, locks account rows and applies
@@ -42,10 +46,10 @@ class FundingRepository {
                 RETURNING posted_at
                 """, (rs, rowNum) -> rs.getObject("posted_at", OffsetDateTime.class).toInstant(), journalId);
 
-        return new FundingReceipt(transactionId, journalId, reserveId, destinationId, actorId, currency, amount, postedAt);
+        return new PostedJournal(transactionId, journalId, postedAt);
     }
 
     private static void requireRows(int affected, int expected) {
-        if (affected != expected) throw new IllegalStateException("Unexpected funding write count");
+        if (affected != expected) throw new IllegalStateException("Unexpected ledger write count");
     }
 }

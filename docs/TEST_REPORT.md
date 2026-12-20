@@ -101,3 +101,42 @@ mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
 The sandbox compiler uses explicit Java 21 source/target because ct.sym is absent. Standard release compilation and the Phase 1B Windows/CI run remain pending. Repeated funding is not idempotent, owner/actor metadata is not authentication, and transfer safety, reversals, reconciliation jobs, public financial APIs and production deployment are not implemented. No benchmark or real-money claim.
 
 Owner: use the dedicated ledgercore_test database and run `mvnw.cmd -Ppostgres-it clean verify` (expected 28 unit + 55 integration).
+
+## Phase 1B — owner and hosted verification, 2026-12-20
+Owner Windows `mvnw.cmd -Ppostgres-it clean verify` screenshot showed all 55 integration cases passed, no failures/errors/skips, BUILD SUCCESS (2:56). GitHub Actions screenshot showed successful runs #7 (main) and #8 (phase-1b) at `ea5f685`. This supersedes Phase 1B's pending owner/CI note.
+
+# Phase 2A verification — 2026-12-20
+
+Exact baseline: `ea5f685e1c46881bbb0d58e7ddbd34891c2a46be`. V1/V2, POM, wrapper and CI unchanged. Linux amd64, Java compiler/runtime module 21.0.13.1, Maven 3.9.11, PostgreSQL 17.6 (native loopback-only disposable clusters), non-superuser migration owner. No H2 or database mocks.
+
+Actual command, with dedicated ledgercore_test connection variables:
+```bash
+mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
+  -Dmaven.compiler.release= -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 clean verify
+```
+
+First upgrade run: Flyway applied only V3 to the prior Phase 1B database containing committed funding history; 28 unit and 78 integration cases (106 total) passed. All earlier funding/schema cases passed against the extended seal. Subsequently added a test that observes a PostgreSQL session blocked on the first transfer's database lock, then verifies insufficient funds after the first transfer commits to a different destination.
+
+Final fresh database run: Flyway applied V1–V3; executable Boot JAR built; all tests below passed (58.315 s, not a benchmark).
+
+| Suite | Passed | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| MonetaryPolicyTest | 16 | 0 | 0 | 0 |
+| TestDatabaseGuardTest | 12 | 0 | 0 | 0 |
+| FoundationPostgresIT | 4 | 0 | 0 | 0 |
+| LedgerSchemaPostgresIT | 27 | 0 | 0 | 0 |
+| LedgerServicePostgresIT | 24 | 0 | 0 | 0 |
+| TransferPostgresIT | 24 | 0 | 0 | 0 |
+| Total | 107 | 0 | 0 | 0 |
+
+Transfer coverage: exact receipt and two postings; exact-balance spend; insufficient funds leaves no transaction/journal/posting; invalid input and account types; outer rollback after seal; partial SQL failure; nine direct invalid transfer templates/commit failures; eight competing spends of 100 from balance 300 (three commit, five reject); observed real blocked session rejecting after the other transaction commits; 40 opposite-direction transfers over two threads; simultaneous funding and transfer; independent derived balance and reserve/claims comparison. These are correctness cases, not throughput measurements. A receiver-cap boundary is protected by the locked check and existing balance invariant; this suite did not saturate the aggregate reserve cap.
+
+The sandbox compiler needs explicit source/target 21 because its runtime lacks ct.sym. Default release build still requires Windows and CI. No automatic retry, durable idempotency, authorization, public business endpoints, reversal or 100-client stress/benchmark yet. The standard owner command is `mvnw.cmd -Ppostgres-it clean verify` (28 unit + 79 PostgreSQL integration tests).
+
+## Restricted runtime replay (separate)
+Fresh non-superuser schema owner applied runtime grants, then non-superuser ledgercore_runtime passed the existing funding smoke (five permission denials and independent projection check). An initial launcher attempt selected the PostgreSQL server archive rather than JDBC driver and failed before connecting; corrected to the cached PostgreSQL JDBC 42.7.11 JAR. With Flyway disabled and runtime credentials, ran:
+```bash
+mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
+  -Dit.test=TransferPostgresIT,LedgerServicePostgresIT failsafe:integration-test failsafe:verify
+```
+48/48 service tests passed, zero failures/errors/skips (55.840 s), including raw SQL rejection and observed lock wait using runtime permissions. This is a repeat of 48 unique tests, not additional cases. No production role configuration or HTTP authorization is claimed. [Filtered evidence](evidence/phase2a-verification.txt).

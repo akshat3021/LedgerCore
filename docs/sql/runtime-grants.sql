@@ -1,5 +1,5 @@
 -- Optional deployment role setup, NOT a Flyway migration.
--- Run as the schema owner in the dedicated LedgerCore database, after V2,
+-- Run as the schema owner in the dedicated LedgerCore database, after V3,
 -- only after an administrator creates a separate, non-owner ledgercore_runtime role.
 -- Do not run in a shared application database.
 BEGIN;

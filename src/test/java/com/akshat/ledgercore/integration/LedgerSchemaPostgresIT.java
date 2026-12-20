@@ -30,9 +30,11 @@ class LedgerSchemaPostgresIT {
     @Autowired JdbcTemplate jdbc;
 
     @Test
-    void v2SeedsExactlyOneReserveAndInitializesUserProjection() throws SQLException {
+    void migrationsSeedExactlyOneReserveAndInitializeUserProjection() throws SQLException {
         assertEquals(1, jdbc.queryForObject(
                 "SELECT count(*) FROM flyway_schema_history WHERE version = '2' AND success", Integer.class));
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT count(*) FROM flyway_schema_history WHERE version = '3' AND success", Integer.class));
         assertEquals(1, jdbc.queryForObject(
                 "SELECT count(*) FROM account WHERE account_type = 'SYSTEM_RESERVE'", Integer.class));
         assertEquals(RESERVE, jdbc.queryForObject(
@@ -213,7 +215,7 @@ class LedgerSchemaPostgresIT {
             createUser(c, f.user());
             execute(c, """
                     INSERT INTO financial_transaction(id,kind,currency_code,amount_minor,source_account_id,destination_account_id,actor_id)
-                    VALUES (?, 'TRANSFER', 'INR', 100, ?, ?, ?)
+                    VALUES (?, 'WITHDRAW', 'INR', 100, ?, ?, ?)
                     """, f.tx(), RESERVE, f.user(), ACTOR);
         });
         rejected("23505", c -> {
