@@ -36,6 +36,15 @@ class IdempotencyPolicyTest {
     }
 
     @Test
+    void reversalFingerprintIncludesOriginalAndMatchesGoldenVector() {
+        UUID link = UUID.fromString("00000000-0000-0000-0000-000000000004");
+        var request = new LedgerRequest(LedgerRepository.Kind.REVERSAL, SOURCE, DESTINATION, ACTOR, "INR", 200, link);
+        assertEquals("9ac640afdce68f07466413e37053fcff26091b083594143a59fc85c3d19f3d89", HexFormat.of().formatHex(request.fingerprint()));
+        var other = new LedgerRequest(LedgerRepository.Kind.REVERSAL, SOURCE, DESTINATION, ACTOR, "INR", 200, ACTOR);
+        assertFalse(java.util.Arrays.equals(request.fingerprint(), other.fingerprint()));
+    }
+
+    @Test
     void fingerprintChangesAcrossOperationActorAccountsCurrencyAndAmount() {
         var original = new LedgerRequest(LedgerRepository.Kind.TRANSFER, SOURCE, DESTINATION, ACTOR, "INR", 200);
         var others = new LedgerRequest[]{

@@ -45,6 +45,12 @@ public class IdempotentLedgerService {
         return execute(key, LedgerRequest.transfer(accounts, source, destination, actor, currency, amount));
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public IdempotentResult reverse(String key, UUID originalTransactionId, UUID actor) {
+        validateKey(key);
+        return execute(key, ledger.reversal(originalTransactionId, actor));
+    }
+
     static void validateKey(String key) {
         if (key == null || !KEY.matcher(key).matches()) {
             throw new IllegalArgumentException("Idempotency key must contain 1–128 ASCII letters, digits, or ._:-");
@@ -60,6 +66,8 @@ public class IdempotentLedgerService {
                 // Claim remains outside the savepoint. Only the explicitly
                 // classified database business rejections can be persisted.
                 transactionId = attempt.execute(status -> ledger.post(request).transactionId());
+            } catch (LedgerRepository.AlreadyReversed duplicate) {
+                rejection = IdempotentResult.Reason.ALREADY_REVERSED;
             } catch (DataAccessException failure) {
                 if (!(failure.getMostSpecificCause() instanceof SQLException sql)) throw failure;
                 if ("P2001".equals(sql.getSQLState())) rejection = IdempotentResult.Reason.INSUFFICIENT_FUNDS;

@@ -11,7 +11,7 @@ The ledger represents the platform's simulated reserve and claims owed to its us
 | SYSTEM_RESERVE (asset, simulated) | Debit | Increases | Decreases |
 | USER_LIABILITY | Credit | Decreases | Increases |
 
-Every posting has positive magnitude and explicit DEBIT/CREDIT. V2 enables FUND; V3 adds TRANSFER. Withdrawal and reversal remain planned. Balance = debit sum minus credit sum for reserve; credit sum minus debit sum for liability. The user has a claim on the simulated reserve, not actual money. Reserve equals aggregate user liability balances; initial zero; no fees, holds, FX, interest or overdrafts. Available balance equals normal liability balance (no pending hold model).
+Every posting has positive magnitude and explicit DEBIT/CREDIT. V2 enables FUND; V3 adds TRANSFER; V5 adds REVERSAL. Withdrawal remains planned. Balance = debit sum minus credit sum for reserve; credit sum minus debit sum for liability. The user has a claim on the simulated reserve, not actual money. Reserve equals aggregate user liability balances; initial zero; no fees, holds, FX, interest or overdrafts. Available balance equals normal liability balance (no pending hold model).
 
 ## Examples in minor units
 | Operation | Debit | Credit | Balance effect |
@@ -21,7 +21,7 @@ Every posting has positive magnitude and explicit DEBIT/CREDIT. V2 enables FUND;
 | Bob withdraws 500 | Bob 500 | Reserve 500 | Bob 2,000, reserve 9,500 |
 | Reverse Alice's transfer (only if Bob still holds >=2,500) | Bob 2,500 | Alice 2,500 | Restores original transfer amounts; in example after withdrawal it must be rejected |
 
-Funding is implemented as an internal simulated operation through FundingService; it is not a public or authenticated administrative endpoint yet. Future funding/withdrawal authorization must be enforced before exposure. No operation directly edits balances. Internal transfers require distinct active user accounts; insufficient funds are rejected under database locks. Withdrawal is not initially exposed if scope is reduced. If introduced it uses the same posting path. Reversal is a new balanced journal linked uniquely to an eligible original transfer, requires current recipient balance and authorization; original remains intact. No partial reversal initially.
+Funding is implemented as an internal simulated operation through FundingService; it is not a public or authenticated administrative endpoint yet. Future funding/withdrawal authorization must be enforced before exposure. No operation directly edits balances. Internal transfers require distinct active user accounts; insufficient funds are rejected under database locks. Withdrawal is not initially exposed if scope is reduced. If introduced it uses the same posting path. Reversal is a new balanced journal linked uniquely to an eligible original transfer, requires current recipient balance and authorization; original remains intact. No partial reversal, funding reversal or reversal of reversal is supported.
 
 ## Critical invariants and enforcement plan
 | Invariant | Application | Database / transaction |
@@ -34,7 +34,7 @@ Funding is implemented as an internal simulated operation through FundingService
 | User normal balance >= 0 | no racy precheck | V3 seal checks locked source balance; DB CHECK |
 | Reserve equals total user claims | templates maintain equality | sum check in reconciliation snapshot; not global lock on ordinary transfer |
 | No additional effect on retry | scoped key + canonical hash for keyed service | V4 unique key; atomic outcome and writes; immutable terminal result |
-| No duplicate reversal | eligibility + original reference | unique reversal_of; transaction lock |
+| No duplicate reversal | eligibility + original reference | V5 unique reversal_of; exact original match and canonical account locks |
 | Authorization | validate actor before access | least-privilege roles, all reads scoped |
 
-V2/V3 enforce funding and transfer invariants; the reserve is seeded at zero and each user gets a zero projection on creation. The database increments both balances only when an exact funding journal is sealed; a transfer decrements source and increments destination, leaving reserve and total claims unchanged. Neither account may exceed the bound. Direct projection DML is rejected under ordinary development permissions, and a separate restricted runtime identity is needed before deployment. V4 adds durable idempotency for keyed funding and transfers; unkeyed internal calls do not deduplicate. Withdrawal, reversal and authenticated ownership remain future requirements.
+V2/V3 enforce funding and transfer invariants; the reserve is seeded at zero and each user gets a zero projection on creation. The database increments both balances only when an exact funding journal is sealed; a transfer decrements source and increments destination, leaving reserve and total claims unchanged. Neither account may exceed the bound. Direct projection DML is rejected under ordinary development permissions, and a separate restricted runtime identity is needed before deployment. V4 adds durable idempotency for keyed funding and transfers; unkeyed internal calls do not deduplicate. V5 adds keyed full compensating reversal with the same transfer balance deltas and unchanged reserve. Withdrawal and authenticated ownership remain future requirements.

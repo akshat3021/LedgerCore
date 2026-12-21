@@ -181,3 +181,43 @@ mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
   -Dit.test=IdempotencyPostgresIT,TransferPostgresIT,LedgerServicePostgresIT failsafe:integration-test failsafe:verify
 ```
 66/66 service tests passed, zero failures/errors/skips (35.469 s). The restart case logged "replayed prior JVM receipt without another credit", verifying the database record from the previous full run. This is a repeat of 66 unique tests, not additional cases. No production role configuration or HTTP authorization is claimed. [Filtered evidence](evidence/phase2b-verification.txt).
+
+## Phase 2B — owner and hosted verification, 2026-12-20
+Owner Windows screenshot showed 97 PostgreSQL integration cases, zero failures/errors/skips and BUILD SUCCESS (3:16). GitHub Actions #11 (main) and #12 (phase-2b) passed at `bce8ea4`. This supersedes the Phase 2B pending verification note.
+
+# Phase 3A verification — 2026-12-20
+
+Exact baseline: `bce8ea428a153414bcdfba15b377ec00c32b4415`. V1–V4, POM, wrapper and CI unchanged. Linux amd64, Java 21.0.13.1, Maven 3.9.11, native PostgreSQL 17.6 disposable loopback clusters. Non-superuser migration owner; no mocked database or H2. Actual full command:
+```bash
+mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
+  -Dmaven.compiler.release= -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 clean verify
+```
+Populated V4 upgrade: Flyway validated V1–V5, applied V5 only, and prior JVM's durable receipt replayed without another credit. 40 unit + 118 PostgreSQL integration = 158/158 tests passed (1:09). Subsequently added observed lock waiting and takeover after a competing reversal transaction rolls back.
+
+Reversal coverage: exact compensating postings and unchanged original transaction, journal and postings; identical-key replay and duplicate rejection across keys/actors; distinct original IDs in fingerprints; no claim for invalid originals; durable insufficient funds and new-key success after funding; eight simultaneous different/same-key reversals; reversal racing with a competing spend; caller and deferred commit rollback; direct SQL denial for malformed compensation/link shape, unposted original, invalid kinds, FK and unique-link violations. Independent derived balances and reserve/claims comparison after applicable tests. No production authorization or reliability benchmark claimed. Reconciliation remains Phase 3B. The sandbox compiler lacks ct.sym, so Windows and CI must verify the normal release target.
+
+Final fresh database: Flyway applied V1–V5 and built the executable Boot JAR, BUILD SUCCESS (1:20; not a benchmark).
+
+| Suite | Passed | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| MonetaryPolicyTest | 16 | 0 | 0 | 0 |
+| TestDatabaseGuardTest | 12 | 0 | 0 | 0 |
+| IdempotencyPolicyTest | 12 | 0 | 0 | 0 |
+| FoundationPostgresIT | 4 | 0 | 0 | 0 |
+| LedgerSchemaPostgresIT | 27 | 0 | 0 | 0 |
+| LedgerServicePostgresIT | 24 | 0 | 0 | 0 |
+| TransferPostgresIT | 24 | 0 | 0 | 0 |
+| IdempotencyPostgresIT | 18 | 0 | 0 | 0 |
+| ReversalPostgresIT | 22 | 0 | 0 | 0 |
+| Total | 159 | 0 | 0 | 0 |
+
+Owner verification command: `mvnw.cmd -Ppostgres-it clean verify` (40 unit and 119 PostgreSQL integration cases).
+
+## Restricted runtime replay (separate)
+Non-superuser migration owner applied runtime grants; runtime role passed funding smoke (nine privilege denials, including reversal-link mutation) and independent projection check. With Flyway disabled and runtime credentials, the service suite is repeated with:
+```bash
+mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
+  -Dit.test=ReversalPostgresIT,IdempotencyPostgresIT,TransferPostgresIT,LedgerServicePostgresIT failsafe:integration-test failsafe:verify
+```
+
+88/88 repeated service tests passed, zero failures/errors/skips (36.917 s), including all 22 reversal cases, observed original-link contention and prior JVM receipt replay. These are repeated cases, not an additional 88 unique tests. No production deployment/authorization is claimed. [Filtered evidence](evidence/phase3a-verification.txt).

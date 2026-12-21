@@ -38,6 +38,8 @@ class LedgerSchemaPostgresIT {
         assertEquals(1, jdbc.queryForObject(
                 "SELECT count(*) FROM flyway_schema_history WHERE version = '4' AND success", Integer.class));
         assertEquals(1, jdbc.queryForObject(
+                "SELECT count(*) FROM flyway_schema_history WHERE version = '5' AND success", Integer.class));
+        assertEquals(1, jdbc.queryForObject(
                 "SELECT count(*) FROM account WHERE account_type = 'SYSTEM_RESERVE'", Integer.class));
         assertEquals(RESERVE, jdbc.queryForObject(
                 "SELECT id FROM account WHERE account_type = 'SYSTEM_RESERVE'", UUID.class));

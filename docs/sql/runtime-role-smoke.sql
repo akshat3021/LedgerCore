@@ -66,7 +66,12 @@ BEGIN
         RAISE EXCEPTION 'runtime unexpectedly allowed to truncate idempotency history';
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
-    RAISE NOTICE 'runtime funding and eight privilege denials passed';
+    BEGIN
+        UPDATE financial_transaction SET reversal_of=NULL WHERE FALSE;
+        RAISE EXCEPTION 'runtime unexpectedly allowed to edit reversal link';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    RAISE NOTICE 'runtime funding and nine privilege denials passed';
 END;
 $$;
 COMMIT;

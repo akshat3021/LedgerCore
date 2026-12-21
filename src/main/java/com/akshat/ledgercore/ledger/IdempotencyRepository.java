@@ -26,7 +26,7 @@ class IdempotencyRepository {
         return jdbc.queryForObject("""
                 SELECT r.request_hash,r.status,r.rejection_code,tx.id AS transaction_id,
                        tx.source_account_id,tx.destination_account_id,tx.actor_id,tx.currency_code,
-                       tx.amount_minor,j.id AS journal_id,j.posted_at
+                       tx.amount_minor,tx.reversal_of,j.id AS journal_id,j.posted_at
                 FROM idempotency_record r
                 LEFT JOIN financial_transaction tx ON tx.id=r.transaction_id
                 LEFT JOIN journal j ON j.transaction_id=tx.id AND j.state='POSTED'
@@ -40,7 +40,8 @@ class IdempotencyRepository {
                                 rs.getObject("transaction_id", UUID.class), rs.getObject("journal_id", UUID.class),
                                 rs.getObject("source_account_id", UUID.class), rs.getObject("destination_account_id", UUID.class),
                                 rs.getObject("actor_id", UUID.class), rs.getString("currency_code"),
-                                rs.getLong("amount_minor"), rs.getObject("posted_at", OffsetDateTime.class).toInstant());
+                                rs.getLong("amount_minor"), rs.getObject("posted_at", OffsetDateTime.class).toInstant(),
+                                rs.getObject("reversal_of", UUID.class));
                         case "REJECTED" -> new IdempotentResult.Rejected(
                                 IdempotentResult.Reason.valueOf(rs.getString("rejection_code")));
                         default -> throw new IllegalStateException("Idempotency claim has no terminal outcome");

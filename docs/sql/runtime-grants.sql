@@ -1,5 +1,5 @@
 -- Optional deployment role setup, NOT a Flyway migration.
--- Run as the schema owner in the dedicated LedgerCore database, after V4,
+-- Run as the schema owner in the dedicated LedgerCore database, after V5,
 -- only after an administrator creates a separate, non-owner ledgercore_runtime role.
 -- Do not run in a shared application database.
 BEGIN;
@@ -8,7 +8,7 @@ GRANT USAGE ON SCHEMA public TO ledgercore_runtime;
 GRANT SELECT ON ledger_currency, account, account_balance, financial_transaction,
     journal, posting, ledger_derived_balance, idempotency_record TO ledgercore_runtime;
 GRANT INSERT (id, currency_code, account_type, owner_id) ON account TO ledgercore_runtime;
-GRANT INSERT (id, kind, currency_code, amount_minor, source_account_id, destination_account_id, actor_id)
+GRANT INSERT (id, kind, currency_code, amount_minor, source_account_id, destination_account_id, actor_id, reversal_of)
     ON financial_transaction TO ledgercore_runtime;
 GRANT INSERT (id, transaction_id, currency_code) ON journal TO ledgercore_runtime;
 GRANT INSERT (id, journal_id, account_id, currency_code, direction, amount_minor)

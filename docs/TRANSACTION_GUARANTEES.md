@@ -1,6 +1,6 @@
 # Transaction lifecycle, guarantees and risk register
 
-**Phase 2B scope:** Spring-managed keyed funding and transfers use V4 durable idempotency and the database seal; reconciliation jobs, outbox and authorization remain design targets. No business HTTP routes exist.
+**Phase 3A scope:** Spring-managed keyed funding, transfers and reversals use durable idempotency and the database seal; reconciliation jobs, outbox and authorization remain design targets. No business HTTP routes exist.
 
 A funding transaction cannot commit without a sealed journal, and seal validates exactly two equal, correctly directed postings. The documented database lock order and atomically updated projections apply to both FUND and TRANSFER. Rollback reverts the seal, postings and projections together. Ordinary direct DML on immutable ledger history is rejected; privileged schema owners can override controls. See ARCHITECTURE.md and docs/TEST_REPORT.md for scope and evidence.
 
@@ -19,7 +19,10 @@ Validate arguments and read account metadata, then insert TRANSFER, draft and tw
 
 Deadlock SQLSTATE 40P01 and serialization failure 40001: bounded retry at operation boundary outside aborted transaction, jitter and capped attempts (proposed max 3); emit infrastructure error when exhausted; never retry arbitrary exceptions. Lock and statement timeouts and retry classifications must be tested. Account lock ordering avoids typical opposite-direction deadlocks; do not promise all database deadlocks are impossible. External FK/DDL locks also matter.
 
-## Reconciliation (Phase 3)
+## Reversal lifecycle (Phase 3A implemented)
+A keyed reversal validates its original sealed transfer, derives swapped accounts and the exact original amount/currency, then claims the scoped key with the original UUID appended to its fingerprint. V5 requires a unique original link and exact matching template at seal. An insert conflicting on that link waits for the other transaction; only that conflict maps to ALREADY_REVERSED. All other unexpected SQL errors propagate. The savepoint removes failed writes and releases the link on insufficient funds or balance limit; a new key can retry after conditions change. The original journal/postings never change. Reversal versus transfer uses the same locked balance checks; reserve and total user claims are unchanged. No partial reversal or reversal of funding/reversal, no public authorization yet.
+
+## Reconciliation (Phase 3B)
 Read an independent repeatable-read snapshot, compute journal debit and credit sums and counts from postings, rederive balances per account normal side, compare reserve and summed user liabilities, validate journal/transaction/reversal linkage. Report evidence by immutable ID with expected/actual values, snapshot time and severity. Never repair automatically. Alert on failure; stop/contain writes if safety compromised per future operational policy.
 
 ## Outbox (Phase 4)

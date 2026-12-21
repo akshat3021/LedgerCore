@@ -6,13 +6,12 @@ A modular monolith and a single PostgreSQL database provide one transaction boun
 References: https://docs.spring.io/spring-boot/3.5/system-requirements.html ; https://docs.spring.io/spring-boot/3.5/how-to/data-initialization.html ; https://maven.apache.org/tools/wrapper/
 
 ## Application boundaries
-Base package `com.akshat.ledgercore`. The entry point, security shell, monetary policy, configuration, reference migration, sealed ledger schema, internal account/funding/transfer services and durable keyed execution are implemented. Add packages as real functionality arrives, not empty placeholder classes.
+Base package `com.akshat.ledgercore`. The entry point, security shell, monetary policy, configuration, reference migration, sealed ledger schema, internal account/funding/transfer services, durable keyed execution and compensating reversals are implemented. Add packages as real functionality arrives, not empty placeholder classes.
 
 | Package (planned unless implemented) | Ownership |
 |---|---|
-| ledger (implemented funding and transfers) | monetary policy; FundingService and TransferService orchestrate sealed journals through LedgerRepository |
+| ledger (implemented funding, transfers and reversals) | monetary policy; FundingService, TransferService and IdempotentLedgerService orchestrate sealed journals through LedgerRepository |
 | account (implemented create/read only) | account creation, metadata/balance snapshot and internal reserve lookup; ownership policy later |
-| transaction | future reversal orchestration |
 | idempotency (implemented in ledger package) | IdempotentLedgerService, LedgerRequest fingerprint and IdempotencyRepository |
 | persistence | shared SQL conventions; JDBC repositories with their owning domain |
 | api | validated DTOs and stable error contracts |
@@ -35,9 +34,9 @@ flowchart TD
   W[Future publisher] --> O
 ```
 
-Only health is exposed through Phase 2B. No network business endpoint before authorization boundaries are implemented and tested.
+Only health is exposed through Phase 3A. No network business endpoint before authorization boundaries are implemented and tested.
 
-## Accounting schema (V1–V4 implemented; later tables planned)
+## Accounting schema (V1–V5 implemented; later tables planned)
 All timestamps are timestamptz. Application-assigned UUIDs identify accounts, operations, journals and postings. Currency is INR; composite keys enforce currency consistency. Amounts and projections use BIGINT; the independently derived balance view uses NUMERIC aggregation.
 
 | Table / view | Status and responsibility |
@@ -45,7 +44,7 @@ All timestamps are timestamptz. Application-assigned UUIDs identify accounts, op
 | ledger_currency | V1; single INR reference, read-only ordinary DML after V2 |
 | account | V2; one SYSTEM_RESERVE, USER_LIABILITY account with non-null owner; ACTIVE only; immutable metadata in Phase 1A |
 | account_balance | V2; one trigger-initialized projection per account, bounded 0..10^15, trigger-maintained |
-| financial_transaction | V2/V3; FUND and TRANSFER, source/destination composite FKs, amount 1..10^12, actor UUID, immutable |
+| financial_transaction | V2/V3/V5; FUND, TRANSFER, REVERSAL, unique original-transfer link, source/destination composite FKs, amount 1..10^12, actor UUID, immutable |
 | journal | V2; unique transaction reference; DRAFT -> POSTED exactly once, generated posted_at |
 | posting | V2; immutable positive debit/credit entries, same-currency composite FKs, uniqueness by journal/account/direction |
 | ledger_derived_balance | V2; independent read-only projection from posted entries, including zero-balance accounts |
@@ -68,9 +67,12 @@ The separate keyed service shares validation and the journal writer with the leg
 
 Under READ COMMITTED, INSERT ON CONFLICT DO NOTHING claims the key. The unique constraint waits for a competing transaction; use a separate SELECT afterward to see its committed terminal outcome. The loser of a rollback can insert the claim. A different fingerprint raises IdempotencyConflictException. A successful claim and ledger write commit together, and both first response and replay read immutable receipt values from the database. The nested JDBC savepoint covers only ledger writes: P2001/P2002 roll them back and record the corresponding rejection in the surrounding claim transaction. Unexpected failures propagate and roll back everything. No independently committed pending claim, no stale in-memory cache, no automatic retries. Receipts within a caller transaction remain provisional until commit; no claim of exactly-once network delivery.
 
-## V2/V3/V4 write protocol
-Within one database transaction: insert account (when needed; projected balance initialized at zero), insert FUND or TRANSFER financial_transaction, insert DRAFT journal, insert source DEBIT and destination CREDIT for the exact transaction amount, then update journal.state to POSTED. The seal locks the two account rows in PostgreSQL UUID order using FOR NO KEY UPDATE, which is compatible with foreign-key KEY SHARE locks. It rejects any template other than exactly those two postings and stamps posted_at. An AFTER trigger increments both projections for FUND, or subtracts from source and adds to destination for TRANSFER. V3/V4 read both current balances while holding the canonical locks, rejecting insufficient funds with SQLSTATE P2001 before sealing. Deferred constraint triggers reject a financial transaction or draft without a posted journal at COMMIT. A caller cannot append entries to a sealed journal. All changes roll back together on error.
+## Compensating reversals (Phase 3A)
+`IdempotentLedgerService.reverse(key, originalTransactionId, actor)` resolves a sealed TRANSFER to its immutable amount, currency and swapped accounts. No caller-provided amount or recipient is accepted. V5 requires a unique non-null original link for REVERSAL, no link for other kinds, and validates the exact compensation at seal. The unique index waits for a competing reversal insert; a committed winner causes the nested attempt to return ALREADY_REVERSED, while a rollback releases the link. The original is immutable, so no separate original-row mutation or lock is needed. Both accounts are locked in the existing canonical order; insufficient current recipient balance is a durable rejection. The fingerprint appends `|originalTransactionId` only for REVERSAL, preserving all V4 hashes. Posted receipts expose the nullable original link. No partial reversal, funding reversal or reversal of reversal.
 
-The shared repository is internal; only the explicit FUND and TRANSFER templates are allowed. Additional kinds and account lifecycle changes require versioned migrations and new tests. Extending standard DRAFT/POSTED rules does not require rewriting V1 or V2. Projection consistency is maintained via the trusted seal trigger and checked independently with ledger_derived_balance; the view is not an automatic repair. The database owner can override DDL, so future application runtime role isolation is essential (see docs/DATABASE_ROLES.md). No client-facing authorization or HTTP business API in Phase 2B.
+## V2–V5 write protocol
+Within one database transaction: insert account (when needed; projected balance initialized at zero), insert FUND, TRANSFER or REVERSAL financial_transaction, insert DRAFT journal, insert source DEBIT and destination CREDIT for the exact transaction amount, then update journal.state to POSTED. The seal locks the two account rows in PostgreSQL UUID order using FOR NO KEY UPDATE, which is compatible with foreign-key KEY SHARE locks. It rejects any template other than exactly those two postings and stamps posted_at. An AFTER trigger increments both projections for FUND, or subtracts from source and adds to destination for TRANSFER or REVERSAL. V3–V5 read both current balances while holding the canonical locks, rejecting insufficient funds with SQLSTATE P2001 before sealing. Deferred constraint triggers reject a financial transaction or draft without a posted journal at COMMIT. A caller cannot append entries to a sealed journal. All changes roll back together on error.
 
-Index choices: unique (journal_id, account_id, direction) supports journal lookup; posting(account_id) supports derivation/history. The V4 primary key and unique transaction reference support idempotency lookups. Add transfer history and reversal indexes when corresponding queries exist.
+The shared repository is internal; only the explicit FUND, TRANSFER and REVERSAL templates are allowed. Additional kinds and account lifecycle changes require versioned migrations and new tests. Extending standard DRAFT/POSTED rules does not require rewriting V1 or V2. Projection consistency is maintained via the trusted seal trigger and checked independently with ledger_derived_balance; the view is not an automatic repair. The database owner can override DDL, so future application runtime role isolation is essential (see docs/DATABASE_ROLES.md). No client-facing authorization or HTTP business API in Phase 3A.
+
+Index choices: unique (journal_id, account_id, direction) supports journal lookup; posting(account_id) supports derivation/history. The V4 primary key and unique transaction reference support idempotency lookups. V5 adds the unique reversal_of index; add history indexes when corresponding queries exist.

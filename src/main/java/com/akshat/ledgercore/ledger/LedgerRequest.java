@@ -10,7 +10,12 @@ import com.akshat.ledgercore.account.AccountSnapshot;
 
 /** Validated operation facts shared by keyed and legacy internal services. */
 record LedgerRequest(LedgerRepository.Kind kind, UUID sourceId, UUID destinationId,
-                     UUID actorId, String currency, long amountMinor) {
+                     UUID actorId, String currency, long amountMinor, UUID reversalOf) {
+    LedgerRequest(LedgerRepository.Kind kind, UUID sourceId, UUID destinationId,
+                  UUID actorId, String currency, long amountMinor) {
+        this(kind, sourceId, destinationId, actorId, currency, amountMinor, null);
+    }
+
     static LedgerRequest fund(AccountService accounts, UUID destinationId, UUID actorId, String currency, long amount) {
         validate(destinationId, actorId, currency, amount);
         requireUser(accounts.getAccount(destinationId), currency);
@@ -48,7 +53,8 @@ record LedgerRequest(LedgerRepository.Kind kind, UUID sourceId, UUID destination
         // All fields have unambiguous validated ASCII representations. This
         // versioned format is also checked by V4 on a successful ledger link.
         String canonical = "v1|" + kind + "|" + actorId + "|" + sourceId + "|" + destinationId
-                + "|" + currency + "|" + amountMinor;
+                + "|" + currency + "|" + amountMinor
+                + (kind == LedgerRepository.Kind.REVERSAL ? "|" + reversalOf : "");
         try {
             return MessageDigest.getInstance("SHA-256").digest(canonical.getBytes(StandardCharsets.UTF_8));
         } catch (NoSuchAlgorithmException impossible) {

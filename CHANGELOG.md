@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-SNAPSHOT — Phase 3A
+- Add V5 unique original-transfer link and full compensating REVERSAL template; preserve original history and V1–V4 migrations.
+- Extend keyed service with reversal-specific fingerprint, immutable receipt link and durable duplicate rejection.
+- Verify exact compensation, insufficient funds, concurrent reversals and spends, rollback and direct SQL invalid links.
+- Keep public financial routes closed; no partial reversals or reconciliation job yet.
+
 ## 0.1.0-SNAPSHOT — Phase 2B
 - Add V4 immutable terminal idempotency claims, versioned SHA-256 request fingerprint and constrained success link.
 - Add keyed funding and transfer service; unique claim, replay, conflict detection and savepoint-based deterministic rejection handling.

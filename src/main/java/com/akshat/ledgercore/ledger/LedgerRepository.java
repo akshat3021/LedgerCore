@@ -15,9 +15,28 @@ class LedgerRepository {
         this.jdbc = jdbc;
     }
 
-    enum Kind { FUND, TRANSFER }
+    enum Kind { FUND, TRANSFER, REVERSAL }
 
     record PostedJournal(UUID transactionId, UUID journalId, Instant postedAt) {}
+
+    // An original sealed TRANSFER is immutable. Do not precheck reversal
+    // existence here: matching-key replays must remain eligible for lookup.
+    LedgerRequest reversal(UUID originalId, UUID actorId) {
+        if (originalId == null || actorId == null) {
+            throw new IllegalArgumentException("Original transaction and actor IDs are required");
+        }
+        var originals = jdbc.query("""
+                SELECT tx.source_account_id,tx.destination_account_id,tx.currency_code,tx.amount_minor
+                FROM financial_transaction tx JOIN journal j ON j.transaction_id=tx.id
+                WHERE tx.id=? AND tx.kind='TRANSFER' AND j.state='POSTED'
+                """, (rs, n) -> new LedgerRequest(Kind.REVERSAL,
+                        rs.getObject("destination_account_id", UUID.class), rs.getObject("source_account_id", UUID.class),
+                        actorId, rs.getString("currency_code"), rs.getLong("amount_minor"), originalId), originalId);
+        if (originals.isEmpty()) throw new IllegalArgumentException("Original must reference a posted transfer");
+        return originals.getFirst();
+    }
+
+    static final class AlreadyReversed extends RuntimeException {}
 
     /** Caller owns the transaction. The database rejects unfinished journals. */
     PostedJournal post(LedgerRequest request) {
@@ -27,11 +46,16 @@ class LedgerRepository {
         long amount = request.amountMinor();
         UUID transactionId = UUID.randomUUID();
         UUID journalId = UUID.randomUUID();
-        requireRows(jdbc.update("""
+        int inserted = jdbc.update("""
                 INSERT INTO financial_transaction
-                    (id, kind, currency_code, amount_minor, source_account_id, destination_account_id, actor_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                """, transactionId, kind.name(), currency, amount, sourceId, destinationId, actorId), 1);
+                    (id, kind, currency_code, amount_minor, source_account_id, destination_account_id, actor_id, reversal_of)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (reversal_of) DO NOTHING
+                """, transactionId, kind.name(), currency, amount, sourceId, destinationId, actorId, request.reversalOf());
+        // Only the original-link unique constraint is a duplicate reversal.
+        // A conflicting transaction that rolls back leaves the link available.
+        if (inserted == 0 && kind == Kind.REVERSAL) throw new AlreadyReversed();
+        requireRows(inserted, 1);
 
         requireRows(jdbc.update("""
                 INSERT INTO journal(id, transaction_id, currency_code) VALUES (?, ?, ?)
