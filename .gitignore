@@ -8,3 +8,7 @@ target/
 *.iml
 .DS_Store
 pgdata/
+__pycache__/
+*.pyc
+
+ledgercore-demo-backup.sql

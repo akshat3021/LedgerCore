@@ -33,3 +33,24 @@ jobs:
           java-version: '21'
           cache: maven
       - run: ./mvnw -B -Ppostgres-it clean verify
+      - run: node --test src/test/frontend/dashboard-model.test.mjs
+  deployment:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate isolated demo credentials
+        run: python3 deploy/create-env.py
+      - name: Build and start dedicated demo
+        run: |
+          docker compose --env-file .env.demo pull db
+          docker compose --env-file .env.demo build migrate
+          docker compose --env-file .env.demo up -d --no-build
+      - name: Verify packaged deployment and persistence
+        run: python3 deploy/smoke.py
+      - name: Show service status
+        if: always()
+        run: docker compose --env-file .env.demo ps -a
+      - name: Remove isolated CI deployment
+        if: always()
+        run: docker compose --env-file .env.demo down -v

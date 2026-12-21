@@ -6,7 +6,7 @@ One logical `ledger.transaction.posted.v1` event per posted FUND, TRANSFER or RE
 
 ## Dispatch
 
-Worker is **off by default**, but enqueue always operates. To run the local simulation, set `LEDGER_OUTBOX_ENABLED=true` in the app shell before startup. Tests force the schedule off and exercise the store/dispatcher directly.
+Worker is **off by default** for native development (enabled in the optional Phase 7 local Compose demo), but enqueue always operates. To run the local simulation, set `LEDGER_OUTBOX_ENABLED=true` in the app shell before startup. Tests force the schedule off and exercise the store/dispatcher directly.
 
 1. Every one second after the preceding poll finishes, process at most ten claims. Claim selects due PENDING or expired IN_FLIGHT with fewer than five attempts; use PostgreSQL `FOR UPDATE SKIP LOCKED`, then set a fresh random token, 30-second lease and increment attempts in one short committed transaction. A claim is not a guarantee of external delivery.
 2. In a separate local delivery transaction, lock the queue row briefly, verify the still-current unexpired lease, and insert the local `outbox_receipt` keyed by event ID, ON CONFLICT DO NOTHING. This records consumption only in PostgreSQL; it does not send HTTP, publish to Kafka, send an email, or touch real funds.

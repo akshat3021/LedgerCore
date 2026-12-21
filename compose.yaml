@@ -1,0 +1,65 @@
+# Dedicated simulated local deployment. Never reuse a development database.
+name: ledgercore-demo
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ledgercore_demo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DEMO_DB_ADMIN_PASSWORD:?Generate .env.demo first}
+      DEMO_MIGRATOR_PASSWORD: ${DEMO_MIGRATOR_PASSWORD:?Generate .env.demo first}
+      DEMO_RUNTIME_PASSWORD: ${DEMO_RUNTIME_PASSWORD:?Generate .env.demo first}
+    volumes:
+      - ledger-data:/var/lib/postgresql/data
+      - ./deploy/bootstrap.sql:/docker-entrypoint-initdb.d/01-bootstrap.sql:ro
+    healthcheck:
+      # TCP probe excludes the temporary Unix-socket-only server during initialization.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "ledgercore_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrate:
+    image: ledgercore:local
+    pull_policy: never
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      LEDGER_DB_URL: jdbc:postgresql://db:5432/ledgercore_demo
+      LEDGER_DB_USER: ledgercore_migrator
+      LEDGER_DB_PASSWORD: ${DEMO_MIGRATOR_PASSWORD:?Generate .env.demo first}
+    entrypoint: ["java","-Xmx256m","-Dloader.main=com.akshat.ledgercore.deployment.DeploymentMigration","-cp","/opt/ledgercore/app.jar","org.springframework.boot.loader.launch.PropertiesLauncher"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  app:
+    image: ledgercore:local
+    pull_policy: never
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    environment:
+      LEDGER_DB_URL: jdbc:postgresql://db:5432/ledgercore_demo
+      LEDGER_DB_USER: ledgercore_runtime
+      LEDGER_DB_PASSWORD: ${DEMO_RUNTIME_PASSWORD:?Generate .env.demo first}
+      SPRING_FLYWAY_ENABLED: "false"
+      LEDGER_BIND_ADDRESS: 0.0.0.0
+      LEDGER_OUTBOX_ENABLED: "true"
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-8080}:8080"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "3", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 30s
+volumes:
+  ledger-data:

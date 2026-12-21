@@ -1,0 +1,18 @@
+Phase 7 native engineering verification — 2026-12-21
+Exact Phase 6 baseline e815b0906daf08dc06129458ae00d31ef81dbe88; remote main and peeled phase-6 tag matched.
+Owner screenshot: CI #23 (main) and #24 (phase-6) green, each 52 seconds.
+Phase 6 Windows full regression 217/217; benchmark 2048 measured calls, 1282 commits/events, 510 replays, 256 expected rejections, zero discrepancies. Raw Windows JSON retained.
+
+Sandbox: Java 21.0.13.1, PostgreSQL 17.6 native Linux amd64, Maven 3.9.11 offline.
+Compiler fallback due to sandbox missing ct.sym:
+mvn -o -B -Ppostgres-it -Dmaven.compiler.release= -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 clean verify
+Fresh dedicated ledgercore_test owned by non-superuser: 43 Surefire + 174 Failsafe, no failures/errors/skipped, BUILD SUCCESS, 01:15 min.
+node --test src/test/frontend/dashboard-model.test.mjs: 4 passed, no failures.
+Initial native regression attempt failed to connect because the sandbox stopped a background PostgreSQL process after its launching tool session ended (174 context errors, no assertion failures). Repeated using one managed live process session and a fresh cluster; final regression passed. Initial Unix socket creation also denied by sandbox; TCP-only loopback resolved it.
+
+Separate fresh ledgercore_demo, role bootstrap SQL executed through JDBC with the psql password variables substituted for temporary native test values. The actual psql initialization wrapper remains unverified in Docker.
+Packaged 0.1.0 JAR, PropertiesLauncher + DeploymentMigration as ledgercore_migrator: V1–V7 applied, existing runtime grants installed; refused ledgercore_test target before migration. Native runtime role passed deploy/privileges.sql including direct projection update denial.
+Native HTTP smoke used deploy/smoke.py exercise() with native JDBC principal provisioning and process restart adapter. API started with ledgercore_runtime, Flyway disabled and worker enabled. Anonymous and cross-owner denial; 100000 minor-unit funding; 25000 transfer, matching replay, exact 75000/25000 balances, balanced two-posting journal; linked reversal; restored 100000/0 balances; three distinct commits and delivered events, zero independent discrepancies. Stopped app and PostgreSQL, restarted DB, reran migration (schema v7 up to date; grants reapplied), restarted app, matched all three durable receipts and repeated balance/event/reconciliation checks. No real funds or external broker.
+Secret generator: three distinct 64-hex passwords, Unix mode 0600, refuses overwrite; credentials file ignored; Python syntax check and YAML parse passed. YAML parse is not a Docker validation.
+No Docker/Podman executable available: image build, non-root container runtime, actual Compose networking/health gates, psql init wrapper and container restart smoke are pending GitHub Actions. Normal Java release compilation also pending owner/CI. No external deployment, backup/restore verification, dependency vulnerability audit or published release. Existing ledger code, migrations and dependencies unchanged. Version 0.1.0 candidate only.
+Windows Phase 7 verification: 217 Java tests passed, zero failures/errors/skips, BUILD SUCCESS (6:11). Version 0.1.0 JAR generated. Hosted container CI pending.

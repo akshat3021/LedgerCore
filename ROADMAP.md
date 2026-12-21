@@ -1,7 +1,7 @@
 # Gated roadmap
 
-## Minimum credible public release
-Account ownership, controlled funding, immutable balanced double-entry transactions, real PostgreSQL atomic transfers, deterministic errors, safe locking and durable idempotency, compensating reversals, independent reconciliation, appropriately secured demonstration, actual documented tests and benchmark, professional dashboard for core operations. Outbox/metrics are included in Phase 4 as lightweight components and should remain simple. No real money, FX, distributed services or consumer banking UI. Do not call the foundation a flagship release.
+## Minimum credible portfolio release
+Account ownership, controlled funding, immutable balanced double-entry transactions, real PostgreSQL atomic transfers, deterministic errors, safe locking and durable idempotency, compensating reversals, independent reconciliation, appropriately secured local demonstration, actual documented tests and benchmark, professional dashboard for core operations. Outbox/metrics are included in Phase 4 as lightweight components and should remain simple. No real money, FX, distributed services or consumer banking UI. Do not call the foundation a flagship release.
 
 | Phase | Gate / deliverables |
 |---|---|
@@ -15,8 +15,8 @@ Account ownership, controlled funding, immutable balanced double-entry transacti
 | 4A Security/API | Authenticated ownership, disjoint admin role and versioned local API; main/tag CI verified at fb55e17 |
 | 4B Events/observability | Transactional outbox, recovery and actual telemetry; Windows and main/tag CI verified at cc7ca4f; bounded public demo remains release work |
 | 5 Dashboard | Actual data, journal inspector, safe simulated transfer/replay and concurrency controls, reconciliation/outbox/metrics; Windows desktop and main/tag CI verified at 4c6d6a8 |
-| 6 Verification | All A-H verified on PostgreSQL; security review; measured reproducible service-call workloads with invariants; owner verification pending; no fabricated metrics |
-| 7 Release | Deployment, polish, public demo limits, documentation, version/tag approval |
+| 6 Verification | All A-H verified on PostgreSQL; security review; measured reproducible service-call workloads with invariants; Windows and main/tag CI verified at e815b09; no fabricated metrics |
+| 7 Release | Local Compose, restricted runtime, restart smoke, release 0.1.0 candidate; hosted deployment CI and owner approval pending; public hosting deferred |
 | 8 Career | Honest resume bullets, architecture walkthrough and technical interview preparation |
 
 No phase advances automatically. In Phase 1 focus on Schema/ledger first, not API/dashboard. Revisit implementation choices as needed from test evidence.

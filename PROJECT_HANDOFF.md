@@ -11,6 +11,8 @@ This file is the repository entry point for a new chat, account or coding agent.
 - [API](docs/API.md), [database roles](docs/DATABASE_ROLES.md): implemented internal/HTTP contracts and permission boundaries. Read [local credentials](docs/AUTHENTICATION.md) and [outbox](docs/OUTBOX.md) before any demo; follow [dashboard guide](docs/DASHBOARD.md) for browser workflows.
 - [Benchmark guide](docs/BENCHMARK.md), [security review](docs/SECURITY_REVIEW.md), [Test report](docs/TEST_REPORT.md), [roadmap](ROADMAP.md), [changelog](CHANGELOG.md): actual evidence and plans.
 
+- [Deployment](docs/DEPLOYMENT.md), [release gate](docs/RELEASE.md): optional Compose, restricted runtime, restart verification, release limitations.
+
 ## Working agreement
 LedgerCore demonstrates backend and relational database engineering, not real banking. Keep Java/Spring JDBC explicit and maintainable; do not add unnecessary frameworks, abstractions, public API or features beyond the approved phase. Never modify already-shared Flyway migrations. No credentials, generated builds, or database dumps in Git. No automatic commit/push/deployment or advancing phases. Report exact results and explain design decisions for technical interviews.
 

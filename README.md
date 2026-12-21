@@ -2,13 +2,17 @@
 
 A simulated financial transaction-processing engine, built as a modular Java/Spring Boot application with PostgreSQL. The goal is to demonstrate measurable database correctness: balanced journals, atomic transfers, concurrency-safe balances, durable idempotency, compensating reversals and reconciliation.
 
-**Status:** Phase 6 verification and measured service-call benchmark; Phase 5 local developer dashboard over the authenticated API; Phase 4B transactional event outbox, database-local delivery/recovery, measured admin telemetry and authenticated local API for account creation, funding, atomic transfers, compensating reversals and read-only reconciliation with durable keyed replay. Spring JDBC orchestrates sealed, balanced simulated journals in one Spring-managed transaction; PostgreSQL remains the only balance projection writer. Explicit USER/ADMIN routes and owner-scoped reads; no public deployment approved. No real funds, banking integrations, payment gateways or investments are supported. See [PROJECT_STATE.md](PROJECT_STATE.md) for actual verification, and [ROADMAP.md](ROADMAP.md) for gated scope.
+**Status:** 0.1.0 local release candidate. Phase 6 Windows and CI verification accepted; Phase 7 deployment verification pending. LedgerCore implements sealed double-entry journals, concurrency-safe simulated transfers, durable keyed replay, compensating reversals, independent reconciliation and a transactional outbox with a local receipt worker. USER/ADMIN API and dashboard enforce authenticated role and account scope. No real money or public deployment. [Project state](PROJECT_STATE.md) · [Roadmap](ROADMAP.md) · [Release gate](docs/RELEASE.md).
 
 ## Technology
 - Java 21 release target (build JDK 21–25), Spring Boot 3.5.16, Maven Wrapper (Maven 3.9.11).
 - PostgreSQL 17 target, Spring JDBC, Flyway, HikariCP (four connections by default).
 - JUnit 5, Spring Boot integration tests, GitHub Actions. No H2, Redis, Kafka or Docker requirement for local development.
 - Dependency-free same-origin HTML/CSS/JavaScript dashboard; no second build pipeline.
+
+## Run packaged local demo (optional Docker)
+
+Use the [deployment guide](docs/DEPLOYMENT.md) for a loopback-only Compose deployment with persistent PostgreSQL, one-shot migrations, distinct runtime credentials and restart smoke. Docker is optional; on a low-memory laptop use the native instructions below.
 
 ## Run locally (Windows)
 Install a **full JDK 21–25** and PostgreSQL 17 (Java 21 is the CI target). Check `java -version` and `javac -version`. In PostgreSQL, create a dedicated local role and database (replace the illustrative password):
@@ -34,6 +38,17 @@ Open the [local dashboard](http://127.0.0.1:8080/dashboard/index.html) using the
 
 Run the opt-in [PostgreSQL benchmark](docs/BENCHMARK.md) on a dedicated test database; report completed calls/s, unique commits/s, and P50/P95/P99 per scenario, each with correctness assertions. See [security review](docs/SECURITY_REVIEW.md). These are local service-call results, not production TPS claims.
 
+Owner Windows benchmark (2 logical processors, JDK 25.0.1, PostgreSQL 17.12, 256 calls per batch, two trials):
+
+| Workload | Calls/s range | Unique commits/s range |
+|---|---:|---:|
+| Disjoint, 1 worker | 59.43–87.43 | 59.43–87.43 |
+| Disjoint, 4 workers | 117.42–146.49 | 117.42–146.49 |
+| Contended source, 4 workers | 88.82–126.25 | 44.41–63.12 |
+| Identical key, 4 workers | 424.58–867.79 | 1.66–3.39 |
+
+Eight batches: 2,048 timed calls, 1,282 distinct commits/events, 510 matching successful replays, 256 expected rejections, zero independent reconciliation discrepancies. [Raw Windows measurements](docs/evidence/phase6-windows-benchmark.json). Worker delivery and HTTP overhead are outside the benchmark.
+
 ## Verification
 ```powershell
 .\mvnw.cmd clean test
@@ -54,7 +69,9 @@ The HTTP integration suite exercises real authenticated requests, disabled/rotat
 - [Local authentication and provisioning](docs/AUTHENTICATION.md)
 - [Continuation handoff](PROJECT_HANDOFF.md)
 - [Test report](docs/TEST_REPORT.md)
-- [Benchmark plan](docs/BENCHMARKS.md)
+- [Benchmark methodology and results](docs/BENCHMARK.md)
+- [Deployment and operations](docs/DEPLOYMENT.md)
+- [Release gate](docs/RELEASE.md)
 - [Roadmap](ROADMAP.md)
 
 If C: has limited space, install the JDK/PostgreSQL on a drive with sufficient free storage. Maven downloads dependencies on the first build; optionally use `-Dmaven.repo.local=F:\MavenRepository` (adjust path) and set `MAVEN_USER_HOME` to a directory on that drive for the wrapper distribution. A full JDK 21–25 is required for the normal build; the compiler targets Java 21.

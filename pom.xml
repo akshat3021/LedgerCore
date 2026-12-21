@@ -10,7 +10,7 @@
     </parent>
     <groupId>com.akshat</groupId>
     <artifactId>ledgercore</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <name>LedgerCore</name>
     <description>Simulated financial ledger and transaction processing engine</description>
     <properties>

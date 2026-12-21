@@ -68,4 +68,4 @@ A reversal cannot target funding, another reversal, an unknown or unsealed trans
 On-demand audit is read-only and uses a distinct repeatable-read transaction (committed state, not caller uncommitted changes). SQL/infrastructure failures propagate; they do not return a clean report. No persisted report; Phase 4A exposes the report only to ADMIN.
 
 ## Planned (not implemented)
-Bounded public demo, deployment hardening and performance verification. No public deployment before release security review.
+Phase 6 verified service-layer performance; Phase 7 packages the local deployment. Public demo isolation, rate limits and TLS remain future work; no public deployment approved.
