@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-SNAPSHOT — Phase 6
+- Opt-in real PostgreSQL service benchmark with disjoint, contended and identical-key workloads, bounded workers, nearest-rank latency, unique commit throughput and invariant checks.
+- Reproducible JSON report, metrics unit tests and local security verification record.
+- Production code, migrations, dependencies and CI unchanged.
+
 ## 0.1.0-SNAPSHOT — Phase 5
 - Same-origin local developer dashboard with authenticated USER and ADMIN workflows, exact paise formatting and frozen keyed replay.
 - Session identity read endpoint, exact public static asset allowlist and restrictive content security policy.

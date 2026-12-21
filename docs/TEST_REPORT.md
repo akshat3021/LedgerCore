@@ -376,3 +376,34 @@ Funding, transfer, concurrent replay and reversal verified.
 Final balances restored to INR 1000 and INR 0.
 Reconciliation: 3 accounts, 3 transactions, 0 discrepancies.
 Outbox: 3 delivered events, 3 receipts, 0 failures.Hosted CI acceptance pending.
+
+
+## Phase 6 — regression, benchmark and security verification (2026-12-21)
+
+Phase 5 accepted: Windows 174 integration tests passed (6:13); owner desktop walkthrough verified USER/ADMIN, funding and transfer replay, balanced journal, reversal, restored balances and three event receipts. Main/tag CI #21/#22 green at 4c6d6a8; remote main and peeled tag matched. This supersedes the earlier pending Phase 5 owner checks. Mobile layout and cross-user browser demonstration were not verified; HTTP authorization remains tested.
+
+Sandbox: Linux amd64, AMD EPYC 7763 exposed CPU model, JVM reports 9 available processors; PostgreSQL 17.6 and Java 21.0.13.1; Maven 3.9.11 offline. Temporary loopback native PostgreSQL database and non-superuser migrator. Processor/memory allocation and host contention are not controlled. Missing ct.sym requires sandbox source/target fallback; normal release compile remains the owner gate.
+
+```bash
+mvn -o -B -Ppostgres-it -Dmaven.compiler.release= -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 clean verify
+mvn -o -B -Ppostgres-it -Dmaven.compiler.release= -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 -Dit.test=LedgerBenchmark -Dledger.benchmark=true verify
+node --test src/test/frontend/dashboard-model.test.mjs
+```
+
+Fresh V1–V7 migration and full regression: 43 Java unit tests (including 3 metrics tests), 174 PostgreSQL integration tests, 0 failures/errors/skips, Maven BUILD SUCCESS (1:02). Four frontend unit tests passed separately. Explicit benchmark invocation: one Failsafe test passed (1:01 overall including compilation, unit tests and application startup; not measured service time). No benchmark runs in normal CI. Runtime grants and smoke executed as distinct non-superuser roles; 18 privilege denials, atomic event and independent projection check passed.
+
+The measured workload started on the just-tested populated database (296 transactions), with 64 warm-up transfers and setup funding excluded. Eight measured batches: 2,048 calls, 1,792 successful responses, 256 expected insufficient-funds rejections, 510 successful replay responses, 1,282 unique commits and 1,282 corresponding pending events. All per-run expected balance, key, receipt, reserve and event checks passed; zero discrepancies in independent reconciliation after every batch. 512 untimed hot-source replays validated the durable outcomes. Ending transaction count 1,666 before the runtime-role smoke: 296 starting + 64 warm-up + 24 setup funding + 1,282 measured commits.
+
+| Trial | Workload | Workers | Calls/s | Unique commits/s | P50 ms | P95 ms | P99 ms |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | disjoint | 1 | 81.42 | 81.42 | 10.64 | 23.58 | 34.86 |
+| 1 | disjoint | 4 | 103.46 | 103.46 | 22.17 | 113.12 | 178.99 |
+| 1 | hot-source | 4 | 210.12 | 105.06 | 13.31 | 47.95 | 65.80 |
+| 1 | identical-key | 4 | 1273.91 | 4.98 | 1.67 | 6.94 | 22.49 |
+| 2 | disjoint | 1 | 93.05 | 93.05 | 8.26 | 22.83 | 41.65 |
+| 2 | disjoint | 4 | 180.99 | 180.99 | 18.54 | 38.18 | 60.11 |
+| 2 | hot-source | 4 | 93.19 | 46.59 | 32.66 | 103.58 | 177.19 |
+| 2 | identical-key | 4 | 468.20 | 1.83 | 4.77 | 30.13 | 39.79 |
+
+Read [raw measured JSON](evidence/phase6-benchmark.json) and [benchmark methodology](BENCHMARK.md). These are observed service-call rates on this environment, not authenticated HTTP or production TPS, and the variation between trials must be retained. No wall-clock assertion or external broker delivery rate. [Security review](SECURITY_REVIEW.md) documents local guarantees and remaining public-deployment controls. No new runtime code, dependency, migration or CI configuration. Owner normal-release compilation, Windows benchmark measurements and hosted CI are pending.
+Windows verification passed on 2026-12-21: 43 unit tests, 174 PostgreSQL integration tests, and all eight benchmark batches. Raw results: evidence/phase6-windows-benchmark.json. Hosted CI pending.

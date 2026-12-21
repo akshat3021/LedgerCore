@@ -9,7 +9,7 @@ This file is the repository entry point for a new chat, account or coding agent.
 - [PROJECT_STATE.md](PROJECT_STATE.md): exact accepted baseline, current phase, verification gate, pending work.
 - [ARCHITECTURE.md](ARCHITECTURE.md), [accounting model](docs/ACCOUNTING_MODEL.md), [transaction guarantees](docs/TRANSACTION_GUARANTEES.md): design and invariants.
 - [API](docs/API.md), [database roles](docs/DATABASE_ROLES.md): implemented internal/HTTP contracts and permission boundaries. Read [local credentials](docs/AUTHENTICATION.md) and [outbox](docs/OUTBOX.md) before any demo; follow [dashboard guide](docs/DASHBOARD.md) for browser workflows.
-- [Test report](docs/TEST_REPORT.md), [roadmap](ROADMAP.md), [changelog](CHANGELOG.md): actual evidence and plans.
+- [Benchmark guide](docs/BENCHMARK.md), [security review](docs/SECURITY_REVIEW.md), [Test report](docs/TEST_REPORT.md), [roadmap](ROADMAP.md), [changelog](CHANGELOG.md): actual evidence and plans.
 
 ## Working agreement
 LedgerCore demonstrates backend and relational database engineering, not real banking. Keep Java/Spring JDBC explicit and maintainable; do not add unnecessary frameworks, abstractions, public API or features beyond the approved phase. Never modify already-shared Flyway migrations. No credentials, generated builds, or database dumps in Git. No automatic commit/push/deployment or advancing phases. Report exact results and explain design decisions for technical interviews.

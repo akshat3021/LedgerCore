@@ -1,0 +1,17 @@
+Phase 6 acceptance evidence — 2026-12-21
+Baseline 4c6d6a8e687eb8324102c986f418727349d68950 (verified remote main and peeled phase-5 tag).
+Fresh PostgreSQL 17.6 V1–V7, Linux amd64, Java 21.0.13.1, Maven 3.9.11 offline.
+Sandbox compiler fallback: -Dmaven.compiler.release= -Dmaven.compiler.source=21 -Dmaven.compiler.target=21
+Full clean verify:
+Surefire 43 tests, 0 failures/errors/skipped.
+Failsafe 174 tests, 0 failures/errors/skipped.
+BUILD SUCCESS; Total time: 01:02 min.
+Node frontend model: 4 tests, 4 pass.
+Opt-in -Dit.test=LedgerBenchmark -Dledger.benchmark=true verify:
+Failsafe 1 test, 0 failures/errors/skipped. BUILD SUCCESS; Total time: 01:01 min.
+8 measured batches; 64 untimed warm-up; 2048 timed calls; 1282 distinct committed transfers; 1282 pending outbox events; 256 expected insufficient-funds rejections; 510 matching successful replays; zero reconciliation discrepancies. 512 additional untimed hot-source replays. See phase6-benchmark.json for all raw timings and counts.
+Runtime SQL smoke executed under distinct non-superuser migrator/runtime roles:
+runtime funding and atomic event, credential lookup and eighteen privilege denials passed
+SQL script and post-commit independent balance check passed: runtime-role-smoke.sql
+Normal compiler release and Windows benchmark remain owner gates. No change to production source, dependencies, migrations, or CI.
+Windows verification: 217 regression tests passed, 2048 measured requests, 1282 unique commits, 510 successful replays, 256 expected rejections, zero reconciliation discrepancies.

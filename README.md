@@ -2,7 +2,7 @@
 
 A simulated financial transaction-processing engine, built as a modular Java/Spring Boot application with PostgreSQL. The goal is to demonstrate measurable database correctness: balanced journals, atomic transfers, concurrency-safe balances, durable idempotency, compensating reversals and reconciliation.
 
-**Status:** Phase 5 local developer dashboard over the authenticated API; Phase 4B transactional event outbox, database-local delivery/recovery, measured admin telemetry and authenticated local API for account creation, funding, atomic transfers, compensating reversals and read-only reconciliation with durable keyed replay. Spring JDBC orchestrates sealed, balanced simulated journals in one Spring-managed transaction; PostgreSQL remains the only balance projection writer. Explicit USER/ADMIN routes and owner-scoped reads; no public deployment approved. No real funds, banking integrations, payment gateways or investments are supported. See [PROJECT_STATE.md](PROJECT_STATE.md) for actual verification, and [ROADMAP.md](ROADMAP.md) for gated scope.
+**Status:** Phase 6 verification and measured service-call benchmark; Phase 5 local developer dashboard over the authenticated API; Phase 4B transactional event outbox, database-local delivery/recovery, measured admin telemetry and authenticated local API for account creation, funding, atomic transfers, compensating reversals and read-only reconciliation with durable keyed replay. Spring JDBC orchestrates sealed, balanced simulated journals in one Spring-managed transaction; PostgreSQL remains the only balance projection writer. Explicit USER/ADMIN routes and owner-scoped reads; no public deployment approved. No real funds, banking integrations, payment gateways or investments are supported. See [PROJECT_STATE.md](PROJECT_STATE.md) for actual verification, and [ROADMAP.md](ROADMAP.md) for gated scope.
 
 ## Technology
 - Java 21 release target (build JDK 21–25), Spring Boot 3.5.16, Maven Wrapper (Maven 3.9.11).
@@ -29,6 +29,10 @@ On Linux/macOS, use `export LEDGER_DB_PASSWORD=...` and `./mvnw` instead. The fi
 Never commit your password; `.env.example` is illustrative and **not loaded automatically**. Use shell environment variables. Configure `LEDGER_PORT` for a port conflict. For low memory, set `MAVEN_OPTS=-Xmx512m` in the shell and keep the local DB pool small. Avoid running other projects simultaneously.
 
 Open the [local dashboard](http://127.0.0.1:8080/dashboard/index.html) using the [demonstration guide](docs/DASHBOARD.md).
+
+## Performance benchmark
+
+Run the opt-in [PostgreSQL benchmark](docs/BENCHMARK.md) on a dedicated test database; report completed calls/s, unique commits/s, and P50/P95/P99 per scenario, each with correctness assertions. See [security review](docs/SECURITY_REVIEW.md). These are local service-call results, not production TPS claims.
 
 ## Verification
 ```powershell

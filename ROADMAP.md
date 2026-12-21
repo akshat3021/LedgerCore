@@ -14,8 +14,8 @@ Account ownership, controlled funding, immutable balanced double-entry transacti
 | 3B Reliability | Independent read-only reconciliation; 100-request competing spend and replay workloads, real lock-timeout classification, no silent repairs; Windows and CI verified at 81cef7b |
 | 4A Security/API | Authenticated ownership, disjoint admin role and versioned local API; main/tag CI verified at fb55e17 |
 | 4B Events/observability | Transactional outbox, recovery and actual telemetry; Windows and main/tag CI verified at cc7ca4f; bounded public demo remains release work |
-| 5 Dashboard | Actual data, journal inspector, safe simulated transfer/replay and concurrency controls, reconciliation/outbox/metrics; owner verification pending |
-| 6 Verification | All A-H verified on PostgreSQL; security review; measured reproducible workloads with invariants; no fabricated metrics |
+| 5 Dashboard | Actual data, journal inspector, safe simulated transfer/replay and concurrency controls, reconciliation/outbox/metrics; Windows desktop and main/tag CI verified at 4c6d6a8 |
+| 6 Verification | All A-H verified on PostgreSQL; security review; measured reproducible service-call workloads with invariants; owner verification pending; no fabricated metrics |
 | 7 Release | Deployment, polish, public demo limits, documentation, version/tag approval |
 | 8 Career | Honest resume bullets, architecture walkthrough and technical interview preparation |
 
