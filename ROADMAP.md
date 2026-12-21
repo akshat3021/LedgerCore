@@ -11,8 +11,9 @@ Account ownership, controlled funding, immutable balanced double-entry transacti
 | 2A Atomic transfers | V3, one locked seal path, transfer service, rollback and competing-spend tests; Windows and CI verified at f97e3cf |
 | 2B Idempotency | V4 durable scoped keys, replay/conflict and rejection semantics; no public mutation exposure; Windows and CI verified at bce8ea4 |
 | 3A Reversals | V5 exact compensating journal, durable keyed replay and unique original link; Windows and CI verified at d5247c5 |
-| 3B Reliability | Independent read-only reconciliation; 100-request competing spend and replay workloads, real lock-timeout classification, no silent repairs; owner verification pending |
-| 4 Security/events | Auth/ownership and admin isolation, outbox and recovery, real observability, bounded public demo; authorization and failure tests |
+| 3B Reliability | Independent read-only reconciliation; 100-request competing spend and replay workloads, real lock-timeout classification, no silent repairs; Windows and CI verified at 81cef7b |
+| 4A Security/API | Authenticated ownership, disjoint admin role and versioned local API; owner verification pending |
+| 4B Events/observability | Transactional outbox, recovery and actual telemetry; bounded public demo remains release work |
 | 5 Dashboard | Actual data, journal inspector, safe simulated transfer/replay and concurrency controls, reconciliation/outbox/metrics |
 | 6 Verification | All A-H verified on PostgreSQL; security review; measured reproducible workloads with invariants; no fabricated metrics |
 | 7 Release | Deployment, polish, public demo limits, documentation, version/tag approval |

@@ -71,7 +71,23 @@ BEGIN
         RAISE EXCEPTION 'runtime unexpectedly allowed to edit reversal link';
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
-    RAISE NOTICE 'runtime funding and nine privilege denials passed';
+    PERFORM id FROM api_principal LIMIT 1;
+    BEGIN
+        INSERT INTO api_principal(id,role,token_hash) VALUES (gen_random_uuid(),'ADMIN',decode(repeat('ab',32),'hex'));
+        RAISE EXCEPTION 'runtime unexpectedly allowed to provision credentials';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+        UPDATE api_principal SET role='ADMIN', enabled=true WHERE FALSE;
+        RAISE EXCEPTION 'runtime unexpectedly allowed to grant admin';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+        DELETE FROM api_principal WHERE FALSE;
+        RAISE EXCEPTION 'runtime unexpectedly allowed to delete principals';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    RAISE NOTICE 'runtime funding, credential lookup and twelve privilege denials passed';
 END;
 $$;
 COMMIT;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-SNAPSHOT — Phase 4A
+- V6 database-backed bearer identities, disjoint USER/ADMIN and fail-closed HTTP allowlist.
+- Owner-scoped account, transaction and journal reads; keyed transfer, admin funding and reversal, admin-only reconciliation.
+- Exact integer JSON validation, safe error codes, credential lifecycle/operator guide and real PostgreSQL HTTP tests.
+- Preserve V1–V5, existing ledger writers, Maven and CI. No public deployment or outbox yet.
+
 ## 0.1.0-SNAPSHOT — Phase 3B
 - Add independent on-demand read-only reconciliation with consistent snapshot and structured discrepancy evidence.
 - Add rollback-only fault injection, snapshot isolation, 100-request contention and replay checks, and real lock timeout rollback verification.

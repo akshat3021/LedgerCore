@@ -274,3 +274,39 @@ Initial restricted-runtime repeat: 5/6 passed; the 12-worker competing-spend cas
 Final revised four-worker harness: repeated full clean verify against the populated V5 database, including the data retained from the initial restricted-role attempt. All 169 cases passed (40 unit, 129 PostgreSQL), zero failures/errors/skips, BUILD SUCCESS (1:01). The earlier fresh installation passed the original 12-worker harness; no production code changed between those runs.
 
 Final restricted runtime repeat with four workers: 6/6 passed, zero failures/errors/skips, BUILD SUCCESS (56.879 s). These are repeat cases, not additional unique tests. The existing V5 runtime grants and nine privilege denials also passed. [Filtered evidence](evidence/phase3b-verification.txt).
+
+# Phase 4A verification — 2026-12-21
+
+Base: accepted Phase 3B `81cef7bab20767c1cdffa4873c0a2f8fab60c277`, main and phase-3b. Owner Windows 129 integration tests passed, CI #15/#16 green. No owner Phase 4A verification yet.
+
+Actual sandbox: PostgreSQL 17.6, Maven 3.9.11 offline cache, OpenJDK 21.0.13.1, native loopback PostgreSQL, non-superuser migration owner, dedicated ledgercore_test. Sandbox JDK lacks ct.sym; use the documented source/target workaround (no project POM change):
+```bash
+mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
+  -Dmaven.compiler.release= -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 clean verify
+```
+
+Initial upgrade from populated V5: Flyway validated six migrations, applied only V6; 40 unit + 150 integration, BUILD SUCCESS (1:18), no failures/errors/skips. Three further security cases then added (duplicate Authorization headers, V6 invalid/duplicate credential constraints, recipient validation and actor-scoped same keys). Fresh installation with final source: Flyway applied V1–V6, executable Boot JAR built, BUILD SUCCESS (1:32).
+
+| Suite | Passed | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| MonetaryPolicyTest | 16 | 0 | 0 | 0 |
+| TestDatabaseGuardTest | 12 | 0 | 0 | 0 |
+| IdempotencyPolicyTest | 12 | 0 | 0 | 0 |
+| FoundationPostgresIT | 4 | 0 | 0 | 0 |
+| LedgerSchemaPostgresIT | 27 | 0 | 0 | 0 |
+| LedgerServicePostgresIT | 24 | 0 | 0 | 0 |
+| TransferPostgresIT | 24 | 0 | 0 | 0 |
+| IdempotencyPostgresIT | 18 | 0 | 0 | 0 |
+| ReversalPostgresIT | 22 | 0 | 0 | 0 |
+| ReconciliationPostgresIT | 7 | 0 | 0 | 0 |
+| ReliabilityPostgresIT | 3 | 0 | 0 | 0 |
+| SecureApiPostgresIT | 24 | 0 | 0 | 0 |
+| Total | 193 | 0 | 0 | 0 |
+
+New tests use actual HTTP on a random port, random per-test principal tokens stored as SHA-256 digests in real PostgreSQL. Verify missing/invalid/duplicate header, Basic/cookie/query auth denial, disable and rotate with immutable receipt replay, V6 constraints, disjoint admin/user methods, unknown routes, owner spoofing, lists/pagination, private and missing ID responses, source authorization before claim/replay, destination validation, same key for distinct authenticated actors, participant transaction/journal/history, admin funding/reversal/reconciliation, rejection replay after funding, 11 invalid JSON amount shapes, missing/bad keys, unknown actor field, duplicate JSON keys and trailing data. Existing 129 integration cases remain unchanged and passed.
+
+Restricted role: on final fresh database, execute runtime-grants.sql as migration owner and runtime-role-smoke.sql as distinct verified non-superuser ledgercore_runtime. Credential lookup and twelve privilege denials passed, plus independent balance check. Provision three temporary identities as owner using random tokens and digest-only SQL. Run built JAR with runtime role and SPRING_FLYWAY_ENABLED=false on loopback; separate HTTP client performed 15 successful assertions (health, unauthorized, create Alice/Bob, deny user funding, admin funding, deny foreign source, authorized transfer and identical replay, participant journal, deny foreign balance, admin reversal, both restored balances, consistent reconciliation). No raw tokens in evidence. These checks are supplementary smoke assertions, not additional JUnit cases.
+
+No rate limit, payload-size or public-deployment claim. V1–V5, account/ledger writers, POM, wrappers and CI unchanged. Normal Java release compilation and hosted CI pending owner. See [filtered evidence](evidence/phase4a-verification.txt).
+
+Owner: from F:\LedgerCore with the dedicated test database variables configured, run `mvnw.cmd -Ppostgres-it clean verify`. Expected 40 unit and 153 integration (193 total). Review changes, wait for green main/tag CI before acceptance.

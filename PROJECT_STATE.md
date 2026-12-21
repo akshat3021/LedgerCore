@@ -3,25 +3,24 @@
 Owner: Akshat Aswal | Checkpoint date: 2026-12-21 | Version: 0.1.0-SNAPSHOT
 
 ## Current phase
-**PHASE_3B_AWAITING_OWNER_VERIFICATION.** Phase 3A accepted: owner's Windows full verify on 2026-12-21 showed 119 PostgreSQL integration cases, zero failures/errors/skips and BUILD SUCCESS (9:11). GitHub Actions #13 (main) and #14 (phase-3a) green at `d5247c5699ee77467ea9fa6d7bb644c8d05c6c3c`. Phase 3B developed on that exact tag/commit, no Phase 3B commit or push performed.
+**PHASE_4A_AWAITING_OWNER_VERIFICATION.** Phase 3B accepted: owner's Windows verification showed 129 PostgreSQL integration cases, no failures/errors/skips, BUILD SUCCESS (2:21). GitHub Actions #15 (main) and #16 (phase-3b) green at `81cef7bab20767c1cdffa4873c0a2f8fab60c277`. Phase 4A is based on that exact main/tag; no Phase 4A commit/push performed.
 
 ## Implemented
-- Java 21 release target (build JDK 21–25), Spring Boot 3.5.16, Maven 3.9.11, PostgreSQL 17. V1–V5, write path, Maven and CI unchanged.
-- Account creation, sealed simulated FUND, TRANSFER and full compensating REVERSAL with database-managed balance projections, UUID-ordered locks, immutable posted history and deferred commit validation. Reversal unique original reference and current recipient balance check.
-- V4/V5 durable idempotency: actor/operation/key scope, canonical SHA-256 fingerprint, immutable terminal success/rejection, sealed transaction link and deferred pending-claim guard. Keyed funding, transfer and reversal with nested JDBC savepoint; unexpected errors roll back claim.
-- Phase 3B: internal on-demand independent reconciliation using a separate READ ONLY REPEATABLE READ transaction. Derives balances from postings (not projection or derived view); checks projection/ledger disagreement, reserve/claims, journal/transaction templates, reversal and idempotency links. Returns snapshot timestamp, checked counts and critical discrepancy evidence. No data is modified, no automatic repair.
-- Reliability workload: 100 distinct competing requests, durable replays, 100 identical requests, real PostgreSQL lock timeout and rollback/retry. Bound four workers, pool 4; not a 100-active-client benchmark.
-- Only health HTTP endpoint; no real money or public financial endpoints.
+- Java 21 release target (build JDK 21–25), Spring Boot 3.5.16, Maven 3.9.11, PostgreSQL 17. V1–V5 and the existing ledger write path, Maven and CI unchanged.
+- Account creation, sealed simulated FUND, TRANSFER and full compensating REVERSAL with DB-managed projections, UUID-ordered locks, immutable posted history and deferred commit validation.
+- V4/V5 durable idempotency: actor/operation/key scope, canonical SHA-256 fingerprint, immutable terminal success/rejection, sealed transaction link and deferred pending-claim guard; nested savepoint, unexpected failures roll back claims.
+- Independent read-only repeatable-read reconciliation using posted entries, projection/ledger disagreement, reserve/claims, journal/transaction templates, reversal and idempotency links.
+- 100-request correctness workloads; four workers, pool four. Real lock timeout rollback/retry.
+- Phase 4A: V6 principal identities, manually provisioned 256-bit opaque bearer tokens (digest stored only), disjoint USER/ADMIN roles, fail-closed method allowlist, actor/owner from authentication. Account create/read/history, participant transaction/journal inspection, owner transfer, admin funding/reversal/reconciliation. Strict JSON minor units and names, stable errors, bounded UUID-cursor pages. No financial write without authentication.
 
-## Phase 3B gate
-- [x] Independent audit, fault-injection detection with rollback, stable snapshot under concurrent commit.
-- [x] 100-request correctness workloads; SQLSTATE 55P03 remains infrastructure failure and same-key retry succeeds.
-- [x] Final revised four-worker full verification: 169/169 (40 unit, 129 PostgreSQL), V5 unchanged.
-- [x] Fresh installation: 169/169 with original harness; final full rerun 169/169 with revised harness; restricted runtime final 6/6 and nine privilege denials. Initial pool timeout documented.
+## Phase 4A gate
+- [x] Authentication, owner and role boundaries, explicit API DTOs, reuse existing keyed writers.
+- [x] V5 populated upgrade initial 190/190 (40 unit + 150 integration); final fresh V1–V6 193/193 (40 unit + 153 integration, including 24 new HTTP/security cases), zero failures/errors/skips.
+- [x] Restricted runtime: twelve privilege denials, credential SELECT, independent balance check and 15-request HTTP smoke.
 - [ ] Owner Windows and hosted CI, then commit/tag checkpoint.
 
 ## Decisions and limitations
-Report is in-memory/on-demand; no audit persistence, scheduler, operator alert or automatic repair/shutdown. All discrepancies are critical within the checked invariants, not proof against coordinated privileged tampering. Full scans/unbounded findings fit the bounded simulator. Standalone reconciliation avoids REQUIRES_NEW pool starvation in nested calls. Actor UUIDs are trusted metadata, not authorization. No automatic retry, partial/funding reversal, public business API, load benchmark or production security claim. Existing keys do not expire; legacy unkeyed funding/transfer remain. Caller-owned transactions make write receipts provisional and can introduce lock cycles. Privileged owners can override database guards. Fault-injection tests require the non-production migration owner, temporarily disable specific triggers only in rollback-only transactions. Use only disposable ledgercore_test. Sandbox Java lacks ct.sym: compiler source/target fallback; normal release build pending Windows/CI.
+Local simulator only, no real money or public deployment. No public login/registration, cookies, Basic auth, automated expiry or credential UI. Operator provisions/rotates/disables through migration role. Revocation checked per request, not cancellation of in-flight writes. Source ownership checked before idempotency, and immutable account ownership makes this safe across the service call. Participants see account identifiers and posted facts, not foreign balances/owners. Recipient existence may be inferred through transfer attempts. SQL role is not end-user row-level security. Owner can bypass DB guards. No rate limiting, quotas or payload-size gate; remote TLS and deployment review pending. Account creation is non-idempotent. Keyed financial replay returns same committed status/body; no automatic retries. Reconciliation is on-demand with full scans, no persistence, scheduler or automatic repair. No throughput claim. Sandbox JDK lacks ct.sym; compiler source/target fallback, normal release build pending owner/CI.
 
 ## Next proposed task (not started)
-Phase 4 — security and events: agree separately on authenticated ownership boundaries and administrative operations before exposing any financial HTTP route, transactional outbox/recovery and actual telemetry. No automatic phase advance.
+Phase 4B: transactional outbox/recovery and actual operational telemetry. Agree on scope and failure semantics before implementation. No automatic phase advance.

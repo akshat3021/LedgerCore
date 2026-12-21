@@ -1,0 +1,54 @@
+LedgerCore Phase 4A verification — 2026-12-21
+Baseline 81cef7bab20767c1cdffa4873c0a2f8fab60c277 (phase-3b, main)
+Native PostgreSQL 17.6; Maven 3.9.11; Java 21.0.13.1 source/target fallback for sandbox missing ct.sym.
+Initial V5 upgrade (before three extra security tests):
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.247 s -- in com.akshat.ledgercore.integration.TestDatabaseGuardTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.066 s -- in com.akshat.ledgercore.ledger.MonetaryPolicyTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.289 s -- in com.akshat.ledgercore.ledger.IdempotencyPolicyTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0
+2026-12-21T13:30:57.198+05:30  INFO 138 --- [ledgercore] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 6 migrations (execution time 00:00.085s)
+2026-12-21T13:30:57.249+05:30  INFO 138 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 5
+2026-12-21T13:30:57.481+05:30  INFO 138 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v6 (execution time 00:00.097s)
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.01 s -- in com.akshat.ledgercore.integration.IdempotencyPostgresIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.384 s -- in com.akshat.ledgercore.integration.ReliabilityPostgresIT
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.675 s -- in com.akshat.ledgercore.integration.TransferPostgresIT
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.845 s -- in com.akshat.ledgercore.integration.FoundationPostgresIT
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.371 s -- in com.akshat.ledgercore.integration.LedgerSchemaPostgresIT
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.920 s -- in com.akshat.ledgercore.integration.SecureApiPostgresIT
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.834 s -- in com.akshat.ledgercore.integration.LedgerServicePostgresIT
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.246 s -- in com.akshat.ledgercore.integration.ReversalPostgresIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.056 s -- in com.akshat.ledgercore.reconciliation.ReconciliationPostgresIT
+[INFO] Tests run: 150, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:18 min
+
+Final fresh V1-V6 (including all 24 security/API integration tests):
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.317 s -- in com.akshat.ledgercore.integration.TestDatabaseGuardTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.145 s -- in com.akshat.ledgercore.ledger.MonetaryPolicyTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.147 s -- in com.akshat.ledgercore.ledger.IdempotencyPolicyTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0
+2026-12-21T13:33:08.205+05:30  INFO 149 --- [ledgercore] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 6 migrations (execution time 00:00.119s)
+2026-12-21T13:33:08.974+05:30  INFO 149 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-21T13:33:10.790+05:30  INFO 149 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 6 migrations to schema "public", now at version v6 (execution time 00:00.738s)
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 41.42 s -- in com.akshat.ledgercore.integration.IdempotencyPostgresIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.472 s -- in com.akshat.ledgercore.integration.ReliabilityPostgresIT
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.684 s -- in com.akshat.ledgercore.integration.TransferPostgresIT
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.465 s -- in com.akshat.ledgercore.integration.FoundationPostgresIT
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.096 s -- in com.akshat.ledgercore.integration.LedgerSchemaPostgresIT
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.40 s -- in com.akshat.ledgercore.integration.SecureApiPostgresIT
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.481 s -- in com.akshat.ledgercore.integration.LedgerServicePostgresIT
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.397 s -- in com.akshat.ledgercore.integration.ReversalPostgresIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.839 s -- in com.akshat.ledgercore.reconciliation.ReconciliationPostgresIT
+[INFO] Tests run: 153, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:32 min
+
+Restricted runtime smoke (non-superuser):
+Role verified as non-superuser: ledgercore_migrator
+SQL script and post-commit independent balance check passed: runtime-grants.sql
+Role verified as non-superuser: ledgercore_runtime
+runtime funding, credential lookup and twelve privilege denials passed
+SQL script and post-commit independent balance check passed: runtime-role-smoke.sql
+Role verified as non-superuser: ledgercore_migrator
+SQL script and post-commit independent balance check passed: seed.sql
+Restricted runtime HTTP smoke: 15 requests, auth and role/ownership denials, funding, transfer/replay, participant journal, reversal, balances and clean reconciliation passed.

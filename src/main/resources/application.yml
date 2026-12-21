@@ -18,6 +18,9 @@ spring:
   jackson:
     deserialization:
       fail-on-unknown-properties: true
+      fail-on-trailing-tokens: true
+    parser:
+      strict-duplicate-detection: true
 server:
   address: ${LEDGER_BIND_ADDRESS:127.0.0.1}
   port: ${LEDGER_PORT:8080}
