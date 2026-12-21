@@ -16,3 +16,8 @@ Native HTTP smoke used deploy/smoke.py exercise() with native JDBC principal pro
 Secret generator: three distinct 64-hex passwords, Unix mode 0600, refuses overwrite; credentials file ignored; Python syntax check and YAML parse passed. YAML parse is not a Docker validation.
 No Docker/Podman executable available: image build, non-root container runtime, actual Compose networking/health gates, psql init wrapper and container restart smoke are pending GitHub Actions. Normal Java release compilation also pending owner/CI. No external deployment, backup/restore verification, dependency vulnerability audit or published release. Existing ledger code, migrations and dependencies unchanged. Version 0.1.0 candidate only.
 Windows Phase 7 verification: 217 Java tests passed, zero failures/errors/skips, BUILD SUCCESS (6:11). Version 0.1.0 JAR generated. Hosted container CI pending.
+
+Final owner acceptance 2026-12-21:
+Windows packaged JAR 32,226,481 bytes; normal Java 21-target compilation and 43 unit + 174 real PostgreSQL tests passed, zero failures/errors/skips, BUILD SUCCESS 6:11; git diff --check clean.
+Remote main and peeled phase-7 tag: a99334b0ad5371982cb338ebf9db2d71ac0a99ec
+Owner GitHub Actions screenshot: #25 main green (1:11), #26 phase-7 green (1:12); CI configuration has unconditional regression/frontend and hosted Docker smoke jobs. Individual job logs not independently retrieved. Native sandbox limitations above remain historical context. Phase 7 accepted; final documentation commit/CI and v0.1.0 source release pending. No public deployment.

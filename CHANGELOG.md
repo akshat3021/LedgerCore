@@ -1,9 +1,9 @@
 # Changelog
 
-## 0.1.0 — Phase 7 release candidate
+## 0.1.0 — Local portfolio release (2026-12-21)
 - Optional loopback-only Docker Compose deployment with dedicated PostgreSQL volume, non-root API image, separate one-shot Flyway migration/grants process and restricted runtime identity.
 - Deployment smoke for role boundaries, exact transfer/reversal balances, local receipt delivery and persisted replay through service restarts; added hosted deployment job and frontend model tests to CI.
-- Release guide, version and handoff updates; no financial API, migrations, accounting rules or dependencies changed. Docker verification pending hosted CI and owner release approval.
+- Release guide, version and handoff updates; no financial API, migrations, accounting rules or dependencies changed. Windows 217/217 regression and hosted CI #25/#26 green at a99334b. Native restart/replay also verified; release publication follows final documentation CI.
 
 ## 0.1.0-SNAPSHOT — Phase 6
 - Opt-in real PostgreSQL service benchmark with disjoint, contended and identical-key workloads, bounded workers, nearest-rank latency, unique commit throughput and invariant checks.

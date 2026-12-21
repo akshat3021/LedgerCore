@@ -4,6 +4,12 @@ Owner: Akshat Aswal | Repository: https://github.com/akshat3021/LedgerCore.git |
 
 This file is the repository entry point for a new chat, account or coding agent. It supersedes dated external handoff snapshots only when paired with a newer verified checkout.
 
+## Current checkpoint (2026-12-21)
+- Phase 0 through Phase 7 development complete. Accepted implementation: `a99334b0ad5371982cb338ebf9db2d71ac0a99ec`, phase-7 tag; owner screenshot CI #25/#26 green, Windows 217/217 tests. Final release documentation is prepared, but do not assume the v0.1.0 tag/release exists until verified remotely.
+- v0.1.0 publication: read [release guide](docs/RELEASE.md) and [release notes](docs/RELEASE_NOTES.md). The final documentation commit must pass fresh CI, then tag that commit and publish a source release. Do not move historical phase tags.
+- Preserve original V1–V7 migrations, local-only simulator boundary, explicit JDBC/transaction invariants, and all benchmark qualifications. Do not expand to real money or public hosting as part of maintenance.
+- Next task after release: Phase 8 career preparation (architecture walkthrough, honest resume bullets and interviews). No additional features are scheduled.
+
 ## Read first
 - [AGENTS.md](AGENTS.md): engineering and phase approval rules.
 - [PROJECT_STATE.md](PROJECT_STATE.md): exact accepted baseline, current phase, verification gate, pending work.

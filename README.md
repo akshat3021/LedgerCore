@@ -2,7 +2,7 @@
 
 A simulated financial transaction-processing engine, built as a modular Java/Spring Boot application with PostgreSQL. The goal is to demonstrate measurable database correctness: balanced journals, atomic transfers, concurrency-safe balances, durable idempotency, compensating reversals and reconciliation.
 
-**Status:** 0.1.0 local release candidate. Phase 6 Windows and CI verification accepted; Phase 7 deployment verification pending. LedgerCore implements sealed double-entry journals, concurrency-safe simulated transfers, durable keyed replay, compensating reversals, independent reconciliation and a transactional outbox with a local receipt worker. USER/ADMIN API and dashboard enforce authenticated role and account scope. No real money or public deployment. [Project state](PROJECT_STATE.md) · [Roadmap](ROADMAP.md) · [Release gate](docs/RELEASE.md).
+**Status:** 0.1.0 local portfolio release, development complete. Phase 7 accepted at `a99334b`; final release publication steps in [release guide](docs/RELEASE.md). LedgerCore implements sealed double-entry journals, concurrency-safe simulated transfers, durable keyed replay, compensating reversals, independent reconciliation and a transactional outbox with a local receipt worker. USER/ADMIN API and dashboard enforce authenticated role and account scope. No real money or public deployment. [Project state](PROJECT_STATE.md) · [Roadmap](ROADMAP.md) · [Release gate](docs/RELEASE.md).
 
 ## Technology
 - Java 21 release target (build JDK 21–25), Spring Boot 3.5.16, Maven Wrapper (Maven 3.9.11).
@@ -50,6 +50,9 @@ Owner Windows benchmark (2 logical processors, JDK 25.0.1, PostgreSQL 17.12, 256
 Eight batches: 2,048 timed calls, 1,282 distinct commits/events, 510 matching successful replays, 256 expected rejections, zero independent reconciliation discrepancies. [Raw Windows measurements](docs/evidence/phase6-windows-benchmark.json). Worker delivery and HTTP overhead are outside the benchmark.
 
 ## Verification
+
+Windows release build passed 43 unit and 174 real PostgreSQL integration tests (217 total), zero failures/errors/skipped. Hosted CI #25/#26 green on the Phase 7 feature checkpoint, with regression/frontend and deployment jobs configured. Native restricted-role restart smoke passed separately. See [test report](docs/TEST_REPORT.md) for evidence and limitations.
+
 ```powershell
 .\mvnw.cmd clean test
 # Configure the separate disposable ledgercore_test DB and its credentials.
