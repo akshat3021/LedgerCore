@@ -37,3 +37,6 @@ management:
     health:
       show-details: never
       show-components: never
+ledger:
+  outbox:
+    enabled: ${LEDGER_OUTBOX_ENABLED:false}

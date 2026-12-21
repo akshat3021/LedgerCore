@@ -33,7 +33,7 @@ public class ApiSecurityConfiguration {
                                 "/api/v1/transactions/*/journal").hasRole("USER")
                         .requestMatchers(HttpMethod.POST, "/api/v1/admin/funding",
                                 "/api/v1/admin/reversals").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/reconciliation").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/reconciliation", "/api/v1/admin/outbox", "/api/v1/admin/outbox/events").hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint((request, response, exception) -> {

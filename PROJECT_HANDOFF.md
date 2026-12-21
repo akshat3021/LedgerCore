@@ -8,7 +8,7 @@ This file is the repository entry point for a new chat, account or coding agent.
 - [AGENTS.md](AGENTS.md): engineering and phase approval rules.
 - [PROJECT_STATE.md](PROJECT_STATE.md): exact accepted baseline, current phase, verification gate, pending work.
 - [ARCHITECTURE.md](ARCHITECTURE.md), [accounting model](docs/ACCOUNTING_MODEL.md), [transaction guarantees](docs/TRANSACTION_GUARANTEES.md): design and invariants.
-- [API](docs/API.md), [database roles](docs/DATABASE_ROLES.md): implemented internal/HTTP contracts and permission boundaries. Read [local credentials](docs/AUTHENTICATION.md) before any demo.
+- [API](docs/API.md), [database roles](docs/DATABASE_ROLES.md): implemented internal/HTTP contracts and permission boundaries. Read [local credentials](docs/AUTHENTICATION.md) and [outbox](docs/OUTBOX.md) before any demo.
 - [Test report](docs/TEST_REPORT.md), [roadmap](ROADMAP.md), [changelog](CHANGELOG.md): actual evidence and plans.
 
 ## Working agreement

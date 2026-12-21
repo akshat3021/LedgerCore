@@ -1,0 +1,59 @@
+LedgerCore Phase 4B verification — 2026-12-21
+Baseline fb55e176ffe72e651f852d84c0f2de4f7a4123cb (main, phase-4a)
+Native PostgreSQL 17.6; Maven 3.9.11; Java 21.0.13.1 source/target workaround for sandbox missing ct.sym.
+Populated V6 upgrade:
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.245 s -- in com.akshat.ledgercore.integration.TestDatabaseGuardTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in com.akshat.ledgercore.ledger.MonetaryPolicyTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.121 s -- in com.akshat.ledgercore.ledger.IdempotencyPolicyTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0
+2026-12-21T14:01:21.439+05:30  INFO 143 --- [ledgercore] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 7 migrations (execution time 00:00.050s)
+2026-12-21T14:01:21.474+05:30  INFO 143 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 6
+2026-12-21T14:01:21.642+05:30  INFO 143 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v7 (execution time 00:00.102s)
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.84 s -- in com.akshat.ledgercore.outbox.OutboxPostgresIT
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.823 s -- in com.akshat.ledgercore.integration.IdempotencyPostgresIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.335 s -- in com.akshat.ledgercore.integration.ReliabilityPostgresIT
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.750 s -- in com.akshat.ledgercore.integration.TransferPostgresIT
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.607 s -- in com.akshat.ledgercore.integration.FoundationPostgresIT
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.824 s -- in com.akshat.ledgercore.integration.LedgerSchemaPostgresIT
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.466 s -- in com.akshat.ledgercore.integration.SecureApiPostgresIT
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.599 s -- in com.akshat.ledgercore.integration.LedgerServicePostgresIT
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.224 s -- in com.akshat.ledgercore.integration.ReversalPostgresIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.669 s -- in com.akshat.ledgercore.reconciliation.ReconciliationPostgresIT
+[INFO] Tests run: 172, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:02 min
+
+Final fresh V1–V7 (revised deterministic retry timing test only):
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.353 s -- in com.akshat.ledgercore.integration.TestDatabaseGuardTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.118 s -- in com.akshat.ledgercore.ledger.MonetaryPolicyTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.311 s -- in com.akshat.ledgercore.ledger.IdempotencyPolicyTest
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0
+2026-12-21T14:03:31.386+05:30  INFO 147 --- [ledgercore] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 7 migrations (execution time 00:00.041s)
+2026-12-21T14:03:31.560+05:30  INFO 147 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-21T14:03:32.198+05:30  INFO 147 --- [ledgercore] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 7 migrations to schema "public", now at version v7 (execution time 00:00.256s)
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.66 s -- in com.akshat.ledgercore.outbox.OutboxPostgresIT
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.046 s -- in com.akshat.ledgercore.integration.IdempotencyPostgresIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.353 s -- in com.akshat.ledgercore.integration.ReliabilityPostgresIT
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.394 s -- in com.akshat.ledgercore.integration.TransferPostgresIT
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.490 s -- in com.akshat.ledgercore.integration.FoundationPostgresIT
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.784 s -- in com.akshat.ledgercore.integration.LedgerSchemaPostgresIT
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.230 s -- in com.akshat.ledgercore.integration.SecureApiPostgresIT
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.514 s -- in com.akshat.ledgercore.integration.LedgerServicePostgresIT
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.331 s -- in com.akshat.ledgercore.integration.ReversalPostgresIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.660 s -- in com.akshat.ledgercore.reconciliation.ReconciliationPostgresIT
+[INFO] Tests run: 172, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:02 min
+
+Restricted non-superuser runtime SQL and two-process HTTP restart smoke:
+Role verified as non-superuser: ledgercore_migrator
+SQL script and post-commit independent balance check passed: runtime-grants.sql
+Role verified as non-superuser: ledgercore_runtime
+runtime funding and atomic event, credential lookup and eighteen privilege denials passed
+SQL script and post-commit independent balance check passed: runtime-role-smoke.sql
+Role verified as non-superuser: ledgercore_migrator
+SQL script and post-commit independent balance check passed: assert.sql
+Process 1: runtime authenticated funding/replay enqueued one PENDING event while worker disabled.
+Role verified as non-superuser: ledgercore_runtime
+SQL script and post-commit independent balance check passed: assert.sql
+Process 2: scheduled worker recovered durable PENDING event after restart; one receipt, one attempt, admin telemetry, unchanged balance and clean reconciliation verified.

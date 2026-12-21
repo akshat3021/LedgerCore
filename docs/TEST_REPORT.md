@@ -310,3 +310,46 @@ Restricted role: on final fresh database, execute runtime-grants.sql as migratio
 No rate limit, payload-size or public-deployment claim. V1–V5, account/ledger writers, POM, wrappers and CI unchanged. Normal Java release compilation and hosted CI pending owner. See [filtered evidence](evidence/phase4a-verification.txt).
 
 Owner: from F:\LedgerCore with the dedicated test database variables configured, run `mvnw.cmd -Ppostgres-it clean verify`. Expected 40 unit and 153 integration (193 total). Review changes, wait for green main/tag CI before acceptance.
+
+# Phase 4B verification — 2026-12-21
+
+Baseline: main and phase-4a verified at `fb55e176ffe72e651f852d84c0f2de4f7a4123cb`. Owner shared hosted CI #17/#18 successful; no separate Windows Phase 4A test log in the chat. Phase 4B not committed/pushed.
+
+Sandbox: native PostgreSQL 17.6 on loopback, dedicated ledgercore_test, non-superuser migration owner, Maven 3.9.11 offline cache, OpenJDK 21.0.13.1. Sandbox JDK lacks ct.sym, so the existing source/target workaround is used without changing the POM.
+```bash
+mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
+  -Dmaven.compiler.release= -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 clean verify
+```
+Populated V6 upgrade validated all seven migrations, applied only V7, and passed 212 tests in 1:02. Backfill and all new journals checked for exact one event and original timestamps. Final fresh installation applied V1–V7 and passed 212 tests in 1:02, including a revised deterministic retry timing assertion (no production code changed after upgrade). Zero failures/errors/skips in both.
+
+| Suite | Passed | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| MonetaryPolicyTest | 16 | 0 | 0 | 0 |
+| TestDatabaseGuardTest | 12 | 0 | 0 | 0 |
+| IdempotencyPolicyTest | 12 | 0 | 0 | 0 |
+| FoundationPostgresIT | 4 | 0 | 0 | 0 |
+| LedgerSchemaPostgresIT | 27 | 0 | 0 | 0 |
+| LedgerServicePostgresIT | 24 | 0 | 0 | 0 |
+| TransferPostgresIT | 24 | 0 | 0 | 0 |
+| IdempotencyPostgresIT | 18 | 0 | 0 | 0 |
+| ReversalPostgresIT | 22 | 0 | 0 | 0 |
+| ReconciliationPostgresIT | 7 | 0 | 0 | 0 |
+| ReliabilityPostgresIT | 3 | 0 | 0 | 0 |
+| SecureApiPostgresIT | 25 | 0 | 0 | 0 |
+| OutboxPostgresIT | 18 | 0 | 0 | 0 |
+| Total | 212 | 0 | 0 | 0 |
+
+New integration cases:
+- One event per posted journal and V7 backfill; fund/transfer/reversal with replay, rejection and account creation; outer rollback and uncommitted invisibility to another connection; actual enqueue failure rolls back financial and idempotency writes.
+- Distinct competing claims, SKIP LOCKED while a separate connection holds a row, receipt prerequisite to ack, expired/stale lease fencing, repeated delivery and crash-before-ack recovery.
+- Bounded backoff and fifth-attempt failure, final expired lease with/without receipt, ambiguous successful delivery resolution, actual receipt insert failure via temporary constraint with measured failure counter and later retry, bounded poll, operational snapshot, immutable terminal records and receipts.
+- Real HTTP admin monitoring access, USER/anonymous denial, bounded recent list and no lease token exposure.
+- Fault injection uses guarded disposable DB constraints removed in finally. Lease and retry timestamps are moved explicitly in tests to exercise timeout/recovery without wall-clock waiting (not a claim that a process crash was injected at every stage). Background schedule is forced off for isolation.
+
+DB privilege smoke as distinct non-superuser ledgercore_runtime after owner applies V7 grants: atomic event from raw SQL funding, principal SELECT, 18 denied operations (six additional outbox event/receipt restrictions) and independent projection check passed.
+
+Restricted runtime two-process HTTP smoke: run final built Boot JAR at loopback port 18084 with SPRING_FLYWAY_ENABLED=false, LEDGER_DB_USER=ledgercore_runtime, provision two temporary principals using digest-only SQL as migration owner. Start process 1 with LEDGER_OUTBOX_ENABLED=false. Verify admin snapshot, unauthenticated and USER denials, create user account, fund 100 minor units and replay identical request; recent event shows PENDING with zero attempts. Stop process 1 gracefully. Start process 2 with LEDGER_OUTBOX_ENABLED=true and same database, poll admin snapshot and event list until DELIVERED. Assert current JVM polls >0, exactly one delivery attempt, one event and one receipt via runtime SQL, unchanged account balance of 100, clean independent reconciliation. Passed. This is actual restart after committed enqueue, not a forced crash while a lease is held; expired/in-flight and receipt-before-ack recovery were exercised by the integration tests. No external publisher/broker or exactly-once networking claim.
+
+See [filtered evidence](evidence/phase4b-verification.txt). Existing V1–V6, Java ledger/account service writers, POM, wrappers and CI unchanged. Owner normal Java release compilation and hosted CI pending. No live deployment, performance benchmark or real money.
+
+Owner: execute `mvnw.cmd -Ppostgres-it clean verify` with the dedicated test DB variables. Expected 40 unit + 172 integration. Review changes and wait for green main/tag CI before acceptance.

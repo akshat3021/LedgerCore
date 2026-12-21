@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-SNAPSHOT — Phase 4B
+- V7 atomic event enqueue at journal seal and backfill for previous posted journals.
+- Local deduplicated receipts, bounded lease worker, fencing, backoff and explicit dead state; worker opt-in.
+- Admin queue snapshot, bounded recent event list and actual process counters/timer.
+- Preserve V1–V6, financial service writers and API security model; no external broker or deployment.
+
 ## 0.1.0-SNAPSHOT — Phase 4A
 - V6 database-backed bearer identities, disjoint USER/ADMIN and fail-closed HTTP allowlist.
 - Owner-scoped account, transaction and journal reads; keyed transfer, admin funding and reversal, admin-only reconciliation.

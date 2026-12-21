@@ -1,6 +1,6 @@
 # Transaction lifecycle, guarantees and risk register
 
-**Phase 4A scope:** Spring-managed keyed funding, transfers and reversals use durable idempotency and the database seal; on-demand reconciliation is implemented; authenticated ownership and admin boundaries are implemented; scheduled jobs and outbox remain design targets.
+**Phase 4B scope:** Spring-managed keyed funding, transfers and reversals use durable idempotency and the database seal; on-demand reconciliation is implemented; authenticated ownership and admin boundaries are implemented; transactional enqueue, opt-in local receipt worker and operational metrics are implemented.
 
 A funding transaction cannot commit without a sealed journal, and seal validates exactly two equal, correctly directed postings. The documented database lock order and atomically updated projections apply to both FUND and TRANSFER. Rollback reverts the seal, postings and projections together. Ordinary direct DML on immutable ledger history is rejected; privileged schema owners can override controls. See ARCHITECTURE.md and docs/TEST_REPORT.md for scope and evidence.
 
@@ -27,8 +27,8 @@ The internal service opens a separate read-only REPEATABLE READ snapshot. Indepe
 
 The reliability suite submits 100 distinct spends against available funds for exactly 50, verifies durable responses on replay, and submits 100 identical requests for one receipt. The four worker threads share the default four-connection pool. A real row lock timeout (55P03) must propagate, roll back the claim and permit the same key to succeed after release. No automatic retry or benchmark claim; other infrastructure classes and capacity tests remain separate release work.
 
-## Outbox (Phase 4)
-Same committed transaction creates durable event with stable event ID. A small polling worker claims limited batches (e.g. SKIP LOCKED and durable leases), delivers outside DB lock, records result, retries with bounded backoff, retains terminal failures. Crash after delivery before acknowledgement can duplicate; consumers deduplicate by event ID. No broker initially, no fictional throughput.
+## Outbox (Phase 4B)
+V7 inserts a stable event for each sealed journal within the same transaction. Rollback, rejection and replay semantics are unchanged. Claims commit independently with 30-second DB-clock leases and fresh fencing tokens. Receipt insertion is a separate transaction and deduplicates by event ID. Acknowledgement checks the current unexpired token and receipt. Failure retries up to five attempts with bounded backoff; expired fifth attempts resolve from receipt or retain DEAD. Outbox failures after financial commit never reverse the ledger. Only the local receipt sink is implemented; no exactly-once network delivery or ordering guarantee. See [OUTBOX.md](OUTBOX.md).
 
 ## Risk register
 | Risk | Mitigation / verification |

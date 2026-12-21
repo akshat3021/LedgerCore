@@ -40,6 +40,24 @@ class SecureApiPostgresIT {
     }
 
     @Test
+    void outboxMetricsAndRecentEventsAreAdminOnly() {
+        assertCode(call(null,"GET","/admin/outbox",null,null),401,"UNAUTHENTICATED");
+        assertCode(call(alice,"GET","/admin/outbox",null,null),403,"FORBIDDEN");
+        assertCode(call(alice,"GET","/admin/outbox/events",null,null),403,"FORBIDDEN");
+        var metrics=call(admin,"GET","/admin/outbox",null,null);
+        assertEquals(200,metrics.getStatusCode().value());
+        assertTrue(metrics.getBody().path("queue").path("pending").isIntegralNumber());
+        assertFalse(metrics.getBody().path("worker").path("enabled").asBoolean());
+        fund(a,100);
+        var events=call(admin,"GET","/admin/outbox/events?limit=1",null,null);
+        assertEquals(200,events.getStatusCode().value());
+        assertEquals(1,events.getBody().size());
+        assertFalse(events.getBody().get(0).has("leaseToken"));
+        assertEquals("FUND",events.getBody().get(0).path("kind").asText());
+        assertCode(call(admin,"GET","/admin/outbox/events?limit=101",null,null),400,"INVALID_REQUEST");
+    }
+
+    @Test
     void noCredentialsOrInvalidCredentialsAreRejectedWithoutCreatingAccounts() {
         long before = count("SELECT count(*) FROM account");
         assertCode(call(null, "POST", "/accounts", null, null), 401, "UNAUTHENTICATED");

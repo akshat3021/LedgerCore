@@ -9,6 +9,8 @@ public final class TestDatabaseGuard implements ApplicationContextInitializer<Co
     @Override
     public void initialize(ConfigurableApplicationContext context) {
         var env = context.getEnvironment();
+        env.getPropertySources().addFirst(new org.springframework.core.env.MapPropertySource(
+                "testOutboxDisabled", java.util.Map.of("ledger.outbox.enabled", "false")));
         String effective = env.getProperty("spring.datasource.url");
         validate(env.getProperty("LEDGER_DB_URL"), effective);
         validateOverrides(effective, env.getProperty("spring.flyway.url"),

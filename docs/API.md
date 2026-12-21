@@ -1,6 +1,6 @@
 # API
 
-## Implemented HTTP (Phase 4A)
+## Implemented HTTP (Phase 4B)
 
 `GET /actuator/health` is public and hides details. All financial paths use explicit `Authorization: Bearer <64 lowercase hex characters>`; credentials are provisioned out of band as described in [AUTHENTICATION.md](AUTHENTICATION.md). No cookie or Basic authentication. All other methods/paths are denied. The service binds to loopback by default; no public deployment is approved.
 
@@ -15,7 +15,9 @@
 | POST /transfers | USER | sourceAccountId, destinationAccountId, currency, amountMinor; owned source, user recipient |
 | POST /admin/funding | ADMIN | destinationAccountId, currency, amountMinor |
 | POST /admin/reversals | ADMIN | originalTransactionId only |
-| GET /admin/reconciliation | ADMIN | Independent read-only report; empty discrepancies means consistent within checks |
+| GET /admin/reconciliation | ADMIN | Independent read-only accounting report; empty discrepancies means consistent within checks |
+| GET /admin/outbox | ADMIN | Actual durable queue counts and current process worker telemetry |
+| GET /admin/outbox/events | ADMIN | Recent event metadata, limit 1–100 (default 50) |
 
 Account pages/history support `limit` (1–100, default 50) and optional UUID `after`. Responses have items and nullable nextAfter. Order is by UUID, not chronology; pages are independent reads. Account responses omit owner UUID; posted history omits actor UUID; participants can see both account identifiers and posting directions, not counterparties' balances. Own account creation does not accept owner/actor from the client. A USER cannot fund or reverse; an ADMIN does not inherit USER account/transfer access.
 
@@ -37,6 +39,8 @@ All three financial POSTs require `Idempotency-Key` (see syntax below). JSON amo
 | 503 | AUTH_UNAVAILABLE or DATABASE_UNAVAILABLE; no automatic retry |
 
 Errors above carry a stable JSON code without SQL details. Matching replay returns the same status and receipt/rejection; reauthorization occurs each request. No account-creation deduplication. Standard framework errors (e.g. unsupported media type) may use its sanitized error response. Unexpected internal bugs are not business rejections.
+
+See [OUTBOX.md](OUTBOX.md) for event semantics and monitoring fields. No HTTP worker controls or public telemetry.
 
 ## Internal application services (Phase 3B)
 These are trusted Spring bean calls, **not network endpoints**.
