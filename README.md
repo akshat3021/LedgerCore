@@ -2,7 +2,70 @@
 
 A simulated financial transaction-processing engine, built as a modular Java/Spring Boot application with PostgreSQL. The goal is to demonstrate measurable database correctness: balanced journals, atomic transfers, concurrency-safe balances, durable idempotency, compensating reversals and reconciliation.
 
-**Status:** 0.1.0 local portfolio release, development complete. Phase 7 accepted at `a99334b`; final release publication steps in [release guide](docs/RELEASE.md). LedgerCore implements sealed double-entry journals, concurrency-safe simulated transfers, durable keyed replay, compensating reversals, independent reconciliation and a transactional outbox with a local receipt worker. USER/ADMIN API and dashboard enforce authenticated role and account scope. No real money or public deployment. [Project state](PROJECT_STATE.md) · [Roadmap](ROADMAP.md) · [Release gate](docs/RELEASE.md).
+**Version:** [v0.1.0](https://github.com/akshat3021/LedgerCore/releases/tag/v0.1.0) — completed local portfolio simulator. No real money or public deployment. [Project state](PROJECT_STATE.md) · [Architecture](ARCHITECTURE.md) · [Release guide](docs/RELEASE.md).
+
+## Engineering highlights
+
+- PostgreSQL-enforced balanced double-entry journals and atomic, concurrency-safe transfers.
+- Durable idempotency with exact request replay, immutable compensating reversals and independent reconciliation.
+- Transactional outbox with leased retries, deduplicated local receipts and operational telemetry.
+- Authenticated USER/ADMIN API and browser console, with account ownership enforced server-side.
+- Reproducible PostgreSQL integration tests, measured service-call benchmarks and optional local Compose deployment.
+
+## Dashboard walkthrough
+
+Real screenshots from the owner’s Windows/PostgreSQL demonstration on 21 December 2026 (Phase 5; dashboard unchanged in v0.1.0). Browser chrome and the taskbar were cropped; app content was not altered. All amounts are simulated INR.
+
+**Accounts — funding, transfer and reversal**
+
+A ₹1,000 funding followed by a ₹250 transfer and full reversal restored the original account to ₹1,000 and the recipient to ₹0.
+
+![USER account balances after full reversal](docs/screenshots/accounts.png)
+
+<details>
+<summary>Journal, reconciliation and event delivery evidence</summary>
+
+**Journal inspector** — the original transfer posted equal debits and credits of ₹250.
+
+![Balanced ₹250 transfer journal](docs/screenshots/journal.png)
+
+**Independent reconciliation** — three accounts (including the system reserve), three transactions, zero reported discrepancies.
+
+![ADMIN reconciliation result with zero discrepancies](docs/screenshots/reconciliation.png)
+
+**Event monitor** — all three financial events delivered to the local receipt consumer; each took one attempt.
+
+![ADMIN event monitor showing FUND, TRANSFER and REVERSAL delivered](docs/screenshots/events.png)
+
+</details>
+
+To reproduce the walkthrough, follow [local setup](#run-locally-windows) and the [dashboard demonstration guide](docs/DASHBOARD.md). A recorded demo is deferred; there is no hosted public instance.
+
+## Architecture at a glance
+
+```mermaid
+flowchart TD
+    U["USER / ADMIN browser or API client"] --> A["Spring Security + REST API"]
+    subgraph APP["Java / Spring Boot"]
+        A --> W["Keyed ledger service"]
+        A --> R["Independent reconciliation"]
+        A --> Q["Event monitor"]
+        P["Optional outbox worker"]
+    end
+    subgraph DB["PostgreSQL"]
+        L["Accounts, projections, journals and idempotency"]
+        O["Transactional outbox"]
+        C["Durable local receipts"]
+        L -->|"Journal seal: enqueue in same transaction"| O
+    end
+    W -->|"Atomic JDBC write"| L
+    R -->|"Read-only snapshot"| L
+    Q -->|"Read queue state"| O
+    P -->|"Claim and acknowledge"| O
+    P -->|"Separate receipt transaction"| C
+```
+
+The database enforces balanced, immutable postings and updates account projections at journal seal. Reconciliation derives balances independently. The outbox worker records a local durable receipt; no external broker or network delivery guarantee is implied. See [architecture](ARCHITECTURE.md) and [transaction guarantees](docs/TRANSACTION_GUARANTEES.md).
 
 ## Technology
 - Java 21 release target (build JDK 21–25), Spring Boot 3.5.16, Maven Wrapper (Maven 3.9.11).

@@ -1,9 +1,9 @@
 # LedgerCore — project state
 
-Owner: Akshat Aswal | Checkpoint date: 2026-12-21 | Version: 0.1.0 (release candidate)
+Owner: Akshat Aswal | Checkpoint date: 2026-12-21 | Version: 0.1.0 (tagged)
 
 ## Current phase
-**PHASE_7_ACCEPTED / RELEASE_PUBLICATION_PENDING.** Development scope through Phase 7 is complete and frozen. Owner Windows normal Java 21-target build: 43 unit + 174 PostgreSQL integration tests, no failures/errors/skips (6:11); JAR 0.1.0, 32,226,481 bytes. Phase 7 checkpoint `a99334b0ad5371982cb338ebf9db2d71ac0a99ec`: remote main and peeled phase-7 tag matched on 2026-12-21; owner screenshot CI #25 (main, 1:11) and #26 (phase-7, 1:12) green. The committed workflow contains unconditional regression/frontend and Docker deployment jobs; individual hosted logs were not independently inspected. Phase 6 accepted at e815b09; 2,048 timed calls, 1,282 distinct commits/events, 510 matching replays, 256 expected rejections and zero discrepancies. Raw Windows evidence retained. Phase 5 accepted at 4c6d6a8 with USER/ADMIN desktop walkthrough. The owner approved preparing v0.1.0 on 2026-12-21; final documentation commit/CI, version tag and GitHub Release publication remain pending. No public deployment approved.
+**PHASE_7_ACCEPTED / V0.1.0_TAG_VERIFIED.** Development scope through Phase 7 is complete and frozen. Owner Windows normal Java 21-target build: 43 unit + 174 PostgreSQL integration tests, no failures/errors/skips (6:11); JAR 0.1.0, 32,226,481 bytes. Phase 7 checkpoint `a99334b0ad5371982cb338ebf9db2d71ac0a99ec`: remote main and peeled phase-7 tag matched on 2026-12-21; owner screenshot CI #25 (main, 1:11) and #26 (phase-7, 1:12) green. The committed workflow contains unconditional regression/frontend and Docker deployment jobs; individual hosted logs were not independently inspected. Phase 6 accepted at e815b09; 2,048 timed calls, 1,282 distinct commits/events, 510 matching replays, 256 expected rejections and zero discrepancies. Raw Windows evidence retained. Phase 5 accepted at 4c6d6a8 with USER/ADMIN desktop walkthrough. The owner approved preparing v0.1.0 on 2026-12-21; The final documentation commit `231c39d7dd85ce5cd9e1ca257f618794e754a6ae` and peeled v0.1.0 tag matched remotely on 2026-12-21. Final commit/tag CI and the published GitHub Release page were not independently inspected. No public deployment approved.
 
 ## Implemented
 - Java 21 release target (build JDK 21–25), Spring Boot 3.5.16, Maven 3.9.11, PostgreSQL 17. V1–V7 and the existing Java ledger write path unchanged; Phase 7 added optional deployment launcher and CI deployment verification.
@@ -29,7 +29,8 @@ Local simulator only, no real money or public deployment. No public login/regist
 - [x] Native 217/217 Java regression (1:15), 4/4 frontend; packaged 0.1.0 native migration/role guard, three financial commits and deliveries, independent reconciliation and replay across DB/app restart passed. See docs/evidence/phase7-verification.txt.
 - [x] Owner normal release build and hosted CI #25/#26 green at a99334b; Docker engine unavailable in sandbox, native smoke verified separately.
 - [x] Phase 7 checkpoint verified; owner approved finalizing v0.1.0.
-- [ ] Commit final documentation, verify fresh CI, create v0.1.0 tag and publish GitHub source release. No external hosting or container registry publication.
+- [x] Final documentation committed and v0.1.0 tag verified remotely at 231c39d.
+- [ ] Confirm final commit/tag CI and GitHub Release publication if not already done. No external hosting or container registry publication.
 
 ## Next proposed task (not started)
-After release publication: Phase 8 career preparation (resume, system design walkthrough, interview exercises). Public hosting is separate and requires explicit scope/security approval.
+Presentation-only README refresh uses cropped owner Phase 5 screenshots and an architecture overview; no changes to released code or tag. Demo recording deferred by owner. After release publication: Phase 8 career preparation (resume, system design walkthrough, interview exercises). Public hosting is separate and requires explicit scope/security approval.

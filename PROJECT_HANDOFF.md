@@ -5,8 +5,8 @@ Owner: Akshat Aswal | Repository: https://github.com/akshat3021/LedgerCore.git |
 This file is the repository entry point for a new chat, account or coding agent. It supersedes dated external handoff snapshots only when paired with a newer verified checkout.
 
 ## Current checkpoint (2026-12-21)
-- Phase 0 through Phase 7 development complete. Accepted implementation: `a99334b0ad5371982cb338ebf9db2d71ac0a99ec`, phase-7 tag; owner screenshot CI #25/#26 green, Windows 217/217 tests. Final release documentation is prepared, but do not assume the v0.1.0 tag/release exists until verified remotely.
-- v0.1.0 publication: read [release guide](docs/RELEASE.md) and [release notes](docs/RELEASE_NOTES.md). The final documentation commit must pass fresh CI, then tag that commit and publish a source release. Do not move historical phase tags.
+- Phase 0 through Phase 7 development complete. Accepted implementation: `a99334b0ad5371982cb338ebf9db2d71ac0a99ec`, phase-7 tag; owner screenshot CI #25/#26 green, Windows 217/217 tests. Final documentation commit `231c39d7dd85ce5cd9e1ca257f618794e754a6ae` and peeled v0.1.0 tag matched remotely on 2026-12-21. Final commit/tag CI and GitHub Release page were not independently inspected.
+- v0.1.0 publication: read [release guide](docs/RELEASE.md) and [release notes](docs/RELEASE_NOTES.md). Confirm final commit/tag CI and publication if not already done. Do not move v0.1.0 or historical phase tags; README screenshots and architecture overview are a post-tag documentation-only refresh. Demo recording deferred.
 - Preserve original V1–V7 migrations, local-only simulator boundary, explicit JDBC/transaction invariants, and all benchmark qualifications. Do not expand to real money or public hosting as part of maintenance.
 - Next task after release: Phase 8 career preparation (architecture walkthrough, honest resume bullets and interviews). No additional features are scheduled.
 

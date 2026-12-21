@@ -6,11 +6,14 @@ This is a local simulator source release, not a public financial service. Phase 
 - [x] Windows Java 21-target Maven full PostgreSQL regression passes with zero failures/errors/skips (217/217).
 - [x] Native packaged smoke and owner dashboard demonstration; hosted Phase 7 workflow #25/#26 green with regression/frontend and Docker jobs configured.
 - [x] Owner approved finalizing v0.1.0 on 2026-12-21.
-- [ ] Review final documentation-only changes, verify no secrets/generated builds staged, commit and push main; wait for fresh CI to pass.
-- [ ] Create annotated v0.1.0 tag on the verified final documentation commit, push tag and wait for its CI.
+- [x] Final documentation commit present remotely at 231c39d.
+- [ ] Independently confirm final commit/tag CI (not inspected).
+- [x] Annotated v0.1.0 tag verified remotely, peeling to 231c39d on 2026-12-21.
 - [ ] Publish GitHub source release using [release notes](RELEASE_NOTES.md); no signed binaries or registry image publication claimed.
 
-## Publication commands (Windows CMD)
+## Original publication commands (Windows CMD)
+
+Historical instructions retained for reference. The tag already exists; do not rerun the tag creation or move it for the README refresh.
 
 After applying the final documentation patch to a clean checkout at a99334b:
 

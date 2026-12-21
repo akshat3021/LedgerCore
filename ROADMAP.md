@@ -16,7 +16,7 @@ Account ownership, controlled funding, immutable balanced double-entry transacti
 | 4B Events/observability | Transactional outbox, recovery and actual telemetry; Windows and main/tag CI verified at cc7ca4f; public demo deferred |
 | 5 Dashboard | Actual data, journal inspector, safe simulated transfer/replay and concurrency controls, reconciliation/outbox/metrics; Windows desktop and main/tag CI verified at 4c6d6a8 |
 | 6 Verification | All A-H verified on PostgreSQL; security review; measured reproducible service-call workloads with invariants; Windows and main/tag CI verified at e815b09; no fabricated metrics |
-| 7 Release | Local Compose, restricted runtime, restart smoke, 0.1.0 accepted at a99334b (Windows and main/tag CI); final docs/tag/publication pending; public hosting deferred |
+| 7 Release | Local Compose, restricted runtime, restart smoke, 0.1.0 accepted at a99334b (Windows and main/tag CI); v0.1.0 tag verified at 231c39d; final CI/release page not independently inspected; public hosting deferred |
 | 8 Career | Honest resume bullets, architecture walkthrough and technical interview preparation |
 
 Development phases 0–7 are accepted (12 checkpoints). Freeze new features for v0.1.0. Phase 8 is career preparation, not a new implementation phase. No phase advances automatically. Public hosting is a separate future decision.
