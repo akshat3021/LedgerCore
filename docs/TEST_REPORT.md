@@ -221,3 +221,56 @@ mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
 ```
 
 88/88 repeated service tests passed, zero failures/errors/skips (36.917 s), including all 22 reversal cases, observed original-link contention and prior JVM receipt replay. These are repeated cases, not an additional 88 unique tests. No production deployment/authorization is claimed. [Filtered evidence](evidence/phase3a-verification.txt).
+
+## Phase 3A — owner and hosted verification, 2026-12-21
+Windows screenshot showed 119 PostgreSQL integration cases, zero failures/errors/skips and BUILD SUCCESS (9:11). GitHub Actions #13 main and #14 phase-3a green at `d5247c5`. This supersedes the pending owner/CI note.
+
+# Phase 3B verification — 2026-12-21
+Exact baseline: `d5247c5699ee77467ea9fa6d7bb644c8d05c6c3c`. No changes to migrations V1–V5, write code, dependencies/POM, wrapper or CI. Linux amd64, Java 21.0.13.1, Maven 3.9.11, native real PostgreSQL 17.6, disposable loopback test database, non-superuser migration owner. No H2 or database mocks.
+
+```bash
+mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
+  -Dmaven.compiler.release= -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 clean verify
+```
+
+Existing populated Phase 3A V5 database: Flyway validated all five migrations and applied none. All 169 cases passed (40 unit, 129 PostgreSQL integration; 1:22). Prior JVM receipt replay passed.
+
+New integration cases: seven reconciliation checks (valid funded/transferred/reversed ledger and zero accounts; projection drift/missing projection; invalid posting and reserve difference; invalid reversal link and fingerprint; unfinished transaction/pending claim; independent service snapshot; stable repeatable-read snapshot while another transaction commits). Privileged corruption was injected only within rollback-only test transactions, and clean reconciliation was asserted afterward. The guarded integration database is dedicated and disposable; do not run schema-owner fault injection against production/shared data.
+
+Three reliability cases: 100 different keyed spends against a balance of 500, each amount 10, exactly 50 committed/50 insufficient funds, zero other outcomes and no overspend; replay all 100 keys and no additional transaction. 100 identical requests produce one receipt and one transaction. A real 250 ms lock timeout while a competing transaction holds the account lock produces SQLSTATE 55P03, not a domain rejection, rolls back the claim and allows the same key to succeed after releasing the lock. Each workload concludes with independent reconciliation. 12 worker threads, four-connection pool; counts are requests, not concurrent DB sessions. No throughput or latency claims.
+
+The service is on-demand and read-only with no persistent audit table, scheduler or automatic repair. Full scans and reported findings are intentionally unbounded for the simulated ledger. All findings are critical; a clean report does not prove an owner has not manipulated mutually consistent history. No authorization or public mutations. Normal Java release compilation remains pending Windows/CI because sandbox runtime lacks ct.sym.
+
+Final fresh database: Flyway applied V1–V5; executable Boot JAR built; BUILD SUCCESS (1:38).
+
+| Suite | Passed | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|
+| MonetaryPolicyTest | 16 | 0 | 0 | 0 |
+| TestDatabaseGuardTest | 12 | 0 | 0 | 0 |
+| IdempotencyPolicyTest | 12 | 0 | 0 | 0 |
+| FoundationPostgresIT | 4 | 0 | 0 | 0 |
+| LedgerSchemaPostgresIT | 27 | 0 | 0 | 0 |
+| LedgerServicePostgresIT | 24 | 0 | 0 | 0 |
+| TransferPostgresIT | 24 | 0 | 0 | 0 |
+| IdempotencyPostgresIT | 18 | 0 | 0 | 0 |
+| ReversalPostgresIT | 22 | 0 | 0 | 0 |
+| ReconciliationPostgresIT | 7 | 0 | 0 | 0 |
+| ReliabilityPostgresIT | 3 | 0 | 0 | 0 |
+| Total | 169 | 0 | 0 | 0 |
+
+Owner verification: `mvnw.cmd -Ppostgres-it clean verify` (40 unit + 129 PostgreSQL integration).
+
+## Restricted runtime replay
+The separate non-superuser runtime role receives only the existing V5 grants. Run the nine-denial smoke as before. Repeat reliability and the three non-corruption reconciliation cases with Flyway disabled:
+```bash
+mvn -Dmaven.repo.local=<temporary-cache> -o -B -Ppostgres-it \
+  '-Dit.test=ReliabilityPostgresIT,ReconciliationPostgresIT#healthyLedgerIncludesFundingTransferReversalAndZeroAccounts+serviceUsesIndependentCommittedSnapshotOutsideCallerWrites+consistentSnapshotRemainsStableWhileAnotherTransactionCommits' \
+  failsafe:integration-test failsafe:verify
+```
+The four corruption tests intentionally require migration-owner privileges and are excluded from the runtime repeat. No new runtime grants are needed.
+
+Initial restricted-runtime repeat: 5/6 passed; the 12-worker competing-spend case hit a genuine HikariPool SQLTransientConnectionException after 5004 ms (4 active, 0 idle, 5 waiting). This was an infrastructure failure, not a business rejection or a permission denial. The three non-corruption reconciliation cases passed. No application pool/timeout settings changed. The deterministic correctness harness now uses four worker threads (one per configured pool connection), still submits all 100 requests and still asserts exact domain outcomes. This bounds connection acquisition pressure rather than claiming successful overload handling. Final verification below distinguishes the revised harness.
+
+Final revised four-worker harness: repeated full clean verify against the populated V5 database, including the data retained from the initial restricted-role attempt. All 169 cases passed (40 unit, 129 PostgreSQL), zero failures/errors/skips, BUILD SUCCESS (1:01). The earlier fresh installation passed the original 12-worker harness; no production code changed between those runs.
+
+Final restricted runtime repeat with four workers: 6/6 passed, zero failures/errors/skips, BUILD SUCCESS (56.879 s). These are repeat cases, not additional unique tests. The existing V5 runtime grants and nine privilege denials also passed. [Filtered evidence](evidence/phase3b-verification.txt).

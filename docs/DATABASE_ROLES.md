@@ -23,3 +23,5 @@ Phase 2A repeated all 48 account/funding and transfer service integration cases 
 Phase 2B repeated all 66 keyed, transfer and account/funding service tests as the restricted runtime role on V4; eight permission denials and cross-JVM receipt replay passed. See TEST_REPORT.md.
 
 Phase 3A repeated all 88 account/funding, transfer, keyed and reversal service tests on V5 under the restricted runtime role, including raw SQL invalid reversals, original-link contention, cross-JVM replay and nine permission denials. See TEST_REPORT.md.
+
+Phase 3B uses the existing V5 runtime grants. On-demand reconciliation requires only existing SELECT access. Final restricted-runtime repeat passed three reliability and three non-corruption reconciliation cases; the initial 12-worker pool-acquisition timeout and the four-worker harness revision are documented in TEST_REPORT.md. Owner-only rollback corruption cases are not run with the runtime identity.

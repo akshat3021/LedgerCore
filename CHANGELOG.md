@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-SNAPSHOT — Phase 3B
+- Add independent on-demand read-only reconciliation with consistent snapshot and structured discrepancy evidence.
+- Add rollback-only fault injection, snapshot isolation, 100-request contention and replay checks, and real lock timeout rollback verification.
+- Keep migrations V1–V5 and application write path unchanged. No public mutations, automatic repair, scheduler or benchmark claims.
+
 ## 0.1.0-SNAPSHOT — Phase 3A
 - Add V5 unique original-transfer link and full compensating REVERSAL template; preserve original history and V1–V4 migrations.
 - Extend keyed service with reversal-specific fingerprint, immutable receipt link and durable duplicate rejection.

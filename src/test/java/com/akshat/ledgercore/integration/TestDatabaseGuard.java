@@ -5,7 +5,7 @@ import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 
 /** Refuse to run integration migrations against the ordinary development database. */
-final class TestDatabaseGuard implements ApplicationContextInitializer<ConfigurableApplicationContext> {
+public final class TestDatabaseGuard implements ApplicationContextInitializer<ConfigurableApplicationContext> {
     @Override
     public void initialize(ConfigurableApplicationContext context) {
         var env = context.getEnvironment();

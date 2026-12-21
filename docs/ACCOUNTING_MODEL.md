@@ -32,7 +32,7 @@ Funding is implemented as an internal simulated operation through FundingService
 | Posted historical rows immutable | never update/delete; compensate | sealing + row/truncate guards (V2); runtime role boundary documented |
 | Projection equals ledger-derived normal balance | compare independent derivation | database-maintained projection, bounded CHECK, atomic seal/commit and independent view (V2) |
 | User normal balance >= 0 | no racy precheck | V3 seal checks locked source balance; DB CHECK |
-| Reserve equals total user claims | templates maintain equality | sum check in reconciliation snapshot; not global lock on ordinary transfer |
+| Reserve equals total user claims | templates maintain equality | Phase 3B independently derived sum check; not global lock on ordinary transfer |
 | No additional effect on retry | scoped key + canonical hash for keyed service | V4 unique key; atomic outcome and writes; immutable terminal result |
 | No duplicate reversal | eligibility + original reference | V5 unique reversal_of; exact original match and canonical account locks |
 | Authorization | validate actor before access | least-privilege roles, all reads scoped |
