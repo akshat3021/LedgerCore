@@ -1,0 +1,31 @@
+Phase 5 verification — 2026-12-21
+Baseline: cc7ca4f99900231cdb62251047cba7ad2b8705e5, main and phase-4b
+Environment: Linux, OpenJDK 21.0.13.1, Maven 3.9.11 offline cache, PostgreSQL 17.6, Node 24.24.0.
+Maven command:
+mvn -o -B -Ppostgres-it -Dmaven.compiler.release= -Dmaven.compiler.source=21 -Dmaven.compiler.target=21 clean verify
+The workspace JDK lacks ct.sym; normal release-21 build remains for owner/CI.
+
+Surefire: Tests run: 40, Failures: 0, Errors: 0, Skipped: 0
+Failsafe: Tests run: 174, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+Total time: 04:46 min
+Existing populated V7 schema: validated 7 migrations, no migration necessary.
+SecureApiPostgresIT: 27 passed (2 new dashboard/session tests).
+Node: node --test src/test/frontend/dashboard-model.test.mjs
+4 tests passed (exact bounds, formatting, frozen payload, response comparison).
+
+Fresh PostgreSQL cluster: actual packaged JAR applied V1–V7, health UP.
+Runtime grants applied by non-superuser owner; independent projection check passed.
+Application restarted under distinct non-superuser runtime role, Flyway disabled, local worker enabled; health UP.
+Browser attempt blocked before page load: /usr/bin/chromium wrapper cannot find /usr/lib/chromium/chromium; Playwright bundled browser missing too.
+No visual, responsive or full browser workflow acceptance claimed. Owner must run docs/DASHBOARD.md demo.
+No commit, push, deployment, load benchmark or full fresh-schema Maven run for Phase 5.
+Owner verification - 2026-12-21
+Windows Maven BUILD SUCCESS: 174 integration tests passed.
+Desktop dashboard: USER and ADMIN authenticat
+Failures: 0, Errors: 0, Skipped: 0.
+Desktop dashboard: USER and ADMIN authentication verified.
+Funding, transfer, concurrent replay and reversal verified.
+Final balances restored to INR 1000 and INR 0.
+Reconciliation: 3 accounts, 3 transactions, 0 discrepancies.
+Outbox: 3 delivered events, 3 receipts, 0 failures.Hosted CI acceptance pending.

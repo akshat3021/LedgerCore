@@ -13,8 +13,8 @@ Account ownership, controlled funding, immutable balanced double-entry transacti
 | 3A Reversals | V5 exact compensating journal, durable keyed replay and unique original link; Windows and CI verified at d5247c5 |
 | 3B Reliability | Independent read-only reconciliation; 100-request competing spend and replay workloads, real lock-timeout classification, no silent repairs; Windows and CI verified at 81cef7b |
 | 4A Security/API | Authenticated ownership, disjoint admin role and versioned local API; main/tag CI verified at fb55e17 |
-| 4B Events/observability | Transactional outbox, recovery and actual telemetry; owner verification pending; bounded public demo remains release work |
-| 5 Dashboard | Actual data, journal inspector, safe simulated transfer/replay and concurrency controls, reconciliation/outbox/metrics |
+| 4B Events/observability | Transactional outbox, recovery and actual telemetry; Windows and main/tag CI verified at cc7ca4f; bounded public demo remains release work |
+| 5 Dashboard | Actual data, journal inspector, safe simulated transfer/replay and concurrency controls, reconciliation/outbox/metrics; owner verification pending |
 | 6 Verification | All A-H verified on PostgreSQL; security review; measured reproducible workloads with invariants; no fabricated metrics |
 | 7 Release | Deployment, polish, public demo limits, documentation, version/tag approval |
 | 8 Career | Honest resume bullets, architecture walkthrough and technical interview preparation |

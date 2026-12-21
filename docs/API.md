@@ -1,11 +1,12 @@
 # API
 
-## Implemented HTTP (Phase 4B)
+## Implemented HTTP (Phase 5)
 
 `GET /actuator/health` is public and hides details. All financial paths use explicit `Authorization: Bearer <64 lowercase hex characters>`; credentials are provisioned out of band as described in [AUTHENTICATION.md](AUTHENTICATION.md). No cookie or Basic authentication. All other methods/paths are denied. The service binds to loopback by default; no public deployment is approved.
 
 | Method and path (prefix /api/v1) | Role | Request / response |
 |---|---|---|
+| GET /session | USER or ADMIN | Authenticated principal UUID and role only; no session credential issued |
 | POST /accounts | USER | No body or empty object; create own zero-balance account, 201; not idempotent |
 | GET /accounts | USER | Own account page |
 | GET /accounts/{id} | USER | Own current balance and metadata |
@@ -67,4 +68,4 @@ A reversal cannot target funding, another reversal, an unknown or unsealed trans
 On-demand audit is read-only and uses a distinct repeatable-read transaction (committed state, not caller uncommitted changes). SQL/infrastructure failures propagate; they do not return a clean report. No persisted report; Phase 4A exposes the report only to ADMIN.
 
 ## Planned (not implemented)
-Outbox and recovery, operational metrics, bounded public demo and dashboard. No public deployment before release security review.
+Bounded public demo, deployment hardening and performance verification. No public deployment before release security review.

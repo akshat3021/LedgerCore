@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-SNAPSHOT — Phase 5
+- Same-origin local developer dashboard with authenticated USER and ADMIN workflows, exact paise formatting and frozen keyed replay.
+- Session identity read endpoint, exact public static asset allowlist and restrictive content security policy.
+- No new dependencies, migrations or ledger write-path changes.
+- Dashboard unit and HTTP authorization checks; no public deployment.
+
 ## 0.1.0-SNAPSHOT — Phase 4B
 - V7 atomic event enqueue at journal seal and backfill for previous posted journals.
 - Local deduplicated receipts, bounded lease worker, fencing, backoff and explicit dead state; worker opt-in.

@@ -24,9 +24,14 @@ public class ApiSecurityConfiguration {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)
+                .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(
+                        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+                                + "img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")))
                 .addFilterBefore(new BearerAuthenticationFilter(jdbc), AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/dashboard/index.html",
+                                "/dashboard/app.mjs", "/dashboard/styles.css", "/dashboard/model.mjs").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/session").hasAnyRole("USER","ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/accounts", "/api/v1/transfers").hasRole("USER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/accounts", "/api/v1/accounts/*",
                                 "/api/v1/accounts/*/transactions", "/api/v1/transactions/*",

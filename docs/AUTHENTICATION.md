@@ -30,6 +30,10 @@ Invoke-RestMethod -Uri "$base/accounts/$($account.accountId)" -Headers $headers
 
 See [API.md](API.md) for admin funding and user transfer request shapes. Save the USER account ID, not the token, for the administrator's funding request. Account IDs are not secrets or proof of ownership. The recipient account ID may belong to another user, by design. Transfer does not provide a recipient owner lookup or balance read.
 
+## Browser dashboard
+
+The [local dashboard](DASHBOARD.md) sends the same bearer header, with no browser storage or session cookies. GET /api/v1/session returns the current identity and role only. Disconnect clears tab memory, not server credentials, and cannot undo dispatched transactions. Keep the loopback binding; do not share tokens.
+
 ## Credential lifecycle
 
 - V6 stores principal UUID, role, unique 32-byte digest and enabled flag. Runtime can SELECT but cannot provision or alter principals. The high-entropy token is a bearer secret, not a human password. Never reuse a principal UUID for a different person or role; the UUID is the durable ownership and idempotency namespace.

@@ -353,3 +353,26 @@ Restricted runtime two-process HTTP smoke: run final built Boot JAR at loopback 
 See [filtered evidence](evidence/phase4b-verification.txt). Existing V1–V6, Java ledger/account service writers, POM, wrappers and CI unchanged. Owner normal Java release compilation and hosted CI pending. No live deployment, performance benchmark or real money.
 
 Owner: execute `mvnw.cmd -Ppostgres-it clean verify` with the dedicated test DB variables. Expected 40 unit + 172 integration. Review changes and wait for green main/tag CI before acceptance.
+
+## Phase 5 — local developer dashboard (2026-12-21)
+
+Baseline: owner-confirmed Phase 4B Windows 172 integration tests and green main/tag CI at cc7ca4f. Existing ledger/outbox implementations, migrations V1–V7, dependencies and CI are unchanged. Real populated PostgreSQL V7 verification on the sandbox with Java 21 source/target fallback (missing ct.sym):
+
+| Suite | Run | Passed | Failures | Errors | Skipped |
+|---|---:|---:|---:|---:|---:|
+| Surefire Java unit | 40 | 40 | 0 | 0 | 0 |
+| Failsafe real PostgreSQL integration | 174 | 174 | 0 | 0 | 0 |
+| Node frontend model | 4 | 4 | 0 | 0 | 0 |
+
+Maven BUILD SUCCESS (4:46, not a benchmark). New HTTP tests verify the four public assets and CSP, denial of unrelated paths and write methods, authenticated session identity/role only, no cookie and anonymous denial. Frontend tests verify exact integer boundaries, formatted paise, frozen key and serialized payload, and comparison of responses without treating ambiguous responses as committed.
+
+The repackaged JAR started on a separate fresh PostgreSQL database, migrated V1–V7, returned health UP, and restarted under a granted non-superuser runtime role with the worker enabled. Full browser smoke was attempted but the Chromium wrapper's executable and the Playwright browser binary were absent. No browser UX, end-to-end UI or layout validation claimed. The owner must follow the [dashboard guide](DASHBOARD.md), including role switching, exact replay, journal, reconciliation and outbox, before Phase 5 acceptance. Full fresh-schema Maven run was not repeated because no migrations changed. See [verification evidence](evidence/phase5-verification.txt). Normal release compile and hosted CI remain owner gates.
+Owner verification - 2026-12-21
+Windows Maven BUILD SUCCESS: 174 integration tests passed.
+Desktop dashboard: USER and ADMIN authenticat
+Failures: 0, Errors: 0, Skipped: 0.
+Desktop dashboard: USER and ADMIN authentication verified.
+Funding, transfer, concurrent replay and reversal verified.
+Final balances restored to INR 1000 and INR 0.
+Reconciliation: 3 accounts, 3 transactions, 0 discrepancies.
+Outbox: 3 delivered events, 3 receipts, 0 failures.Hosted CI acceptance pending.

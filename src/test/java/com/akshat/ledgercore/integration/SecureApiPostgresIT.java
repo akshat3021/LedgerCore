@@ -40,6 +40,31 @@ class SecureApiPostgresIT {
     }
 
     @Test
+    void dashboardAssetsArePublicButOtherPathsRemainDenied() {
+        for (String asset : new String[]{"index.html", "app.mjs", "model.mjs", "styles.css"}) {
+            var response = http.getForEntity("/dashboard/" + asset, String.class);
+            assertEquals(200, response.getStatusCode().value());
+            assertTrue(response.getHeaders().getFirst("Content-Security-Policy").contains("script-src 'self'"));
+            assertNull(response.getHeaders().getFirst("Set-Cookie"));
+        }
+        assertEquals(403, http.getForEntity("/dashboard/unknown.html", String.class).getStatusCode().value());
+        assertEquals(403, http.postForEntity("/dashboard/index.html", null, String.class).getStatusCode().value());
+    }
+
+    @Test
+    void sessionRevealsOnlyAuthenticatedIdentityAndRole() {
+        assertCode(call(null, "GET", "/session", null, null), 401, "UNAUTHENTICATED");
+        for (Identity principal : new Identity[]{alice, admin}) {
+            var result = call(principal, "GET", "/session", null, null);
+            assertEquals(200, result.getStatusCode().value());
+            assertEquals(2, result.getBody().size());
+            assertEquals(principal.id().toString(), result.getBody().path("id").asText());
+            assertEquals(principal == admin ? "ADMIN" : "USER", result.getBody().path("role").asText());
+            assertNull(result.getHeaders().getFirst("Set-Cookie"));
+        }
+    }
+
+    @Test
     void outboxMetricsAndRecentEventsAreAdminOnly() {
         assertCode(call(null,"GET","/admin/outbox",null,null),401,"UNAUTHENTICATED");
         assertCode(call(alice,"GET","/admin/outbox",null,null),403,"FORBIDDEN");
